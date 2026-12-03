@@ -361,10 +361,22 @@
         pair: "【雙人卡】學生 A 當開頭者，學生 B 當對應者。抽出「興趣卡（如動漫/籃球/音樂）」，進行 3 句式的開啟話題練習。",
         responses: [
           {
-            keywords: ["哪一部", "什麼漫畫", "看什麼", "介紹", "這本"],
+            keywords: ["哪一部", "什麼漫畫", "看什麼", "介紹", "這本", "排球少年"],
             reply: "這本是《排球少年》！裡面的比賽過程超熱血的，你有看過嗎？",
             feedback: "🌟 太棒了！你運用了「觀察環境 + 提問」，這正是 3O 開頭法的最佳運用！",
             type: "good"
+          },
+          {
+            keywords: ["看過", "有看過", "超好看", "這部"],
+            reply: "真的嗎！你最喜歡裡面的哪一個角色？我最喜歡主角日向！",
+            feedback: "🌟 找到共同興趣並延伸追問，這是維持話題很棒的技巧！",
+            type: "good"
+          },
+          {
+            keywords: ["沒看過", "沒有", "我不看", "沒聽過"],
+            reply: "沒關係！這是一本在講高中排球社的漫畫。你平時比較喜歡看什麼類型的影片或運動呀？",
+            feedback: "👍 當對方沒看過時，轉移到寬鬆相關的話題（如運動/影片），很順暢！",
+            type: "normal"
           },
           {
             keywords: ["忙", "幫忙", "拿", "整理"],
@@ -373,19 +385,24 @@
             type: "good"
           },
           {
-            keywords: ["嗨", "你好", "哈囉", "對啊", "早"],
-            reply: "哈囉！你今天看起來心情不錯耶，等一下放學要直接回家嗎？",
-            feedback: "👍 順暢的打招呼，接下來可以試著加上一個小提問接續對話！",
+            keywords: ["吃了", "吃飽", "午餐", "便當", "自助餐"],
+            reply: "太好了！今天中午菜色還不錯。對了，等一下下午第一節課要考試，你準備好了嗎？",
+            feedback: "👍 順暢接地氣的生活對話！",
             type: "normal"
           },
           {
-            keywords: ["課程", "課", "上課", "科目", "教室"],
-            reply: "等一下好像是歷史課吧！要記得帶課本喔。你歷史報告做完了嗎？",
-            feedback: "👍 從校園共同話題（課業）切入也是很安全的作法！",
-            type: "normal"
+            keywords: ["歷史", "考試", "小考", "準備", "沒準備"],
+            reply: "哈哈我也超緊張的，剛好趁現在趕緊翻一下課本重點！",
+            feedback: "🌟 共享學生之間的校園感受，話題連接得很自然！",
+            type: "good"
           }
         ],
-        fallback: "對呀！對了，你這週末有沒有打算去哪裡玩？還是留在家休息？"
+        fallbackSequence: [
+          "對呀！那你這週末有沒有打算去哪裡玩？還是留在家休息？",
+          "聽你這麼說感覺挺有意思的！那我們下午放學要不要一起走？",
+          "原來是這樣！對了，你最近有沒有推薦什麼好玩的手遊或活動？",
+          "哈哈真的！跟你聊天時間過好快，上課鐘好像快響了耶！"
+        ]
       },
       {
         id: "02",
@@ -428,13 +445,23 @@
             type: "good"
           },
           {
-            keywords: ["票價", "門票", "貴", "多少錢"],
-            reply: "學生票大約 200 塊，我覺得物超所值！你有興趣的話我可以傳官網連結給你看！",
-            feedback: "👍 切中實際資訊的詢問，很順暢！",
-            type: "normal"
+            keywords: ["聽起來", "真的假的", "太讚了", "好吸引人", "有趣"],
+            reply: "真的！我那時候也驚呼連連，你有興趣的話，展期到下個月底喔！",
+            feedback: "🏆 展現正向的驚嘆與共鳴，能給予說話者很大的鼓勵！",
+            type: "good"
+          },
+          {
+            keywords: ["照片", "看看", "拍照", "分享"],
+            reply: "好啊！我等一下放學傳到 LINE 給你看，你一定會覺得超酷！",
+            feedback: "🌟 延續對話互動到課後，社交關係更進一步！",
+            type: "good"
           }
         ],
-        fallback: "真的！我那時候還跟朋友在那邊拍照拍了很久，如果你下次有興趣我們也可以一起去！"
+        fallbackSequence: [
+          "真的！我那時候還跟朋友在那邊拍照拍了很久，如果你下次有興趣我們也可以一起去！",
+          "對了，你週末通常也都喜歡去這種展覽，還是比較喜歡去戶外運動呀？",
+          "哈哈，跟你分享這個好開心！你這週末過得還順利嗎？"
+        ]
       },
       {
         id: "03",
@@ -471,19 +498,23 @@
             type: "good"
           },
           {
+            keywords: ["同意", "可以", "就這麼辦", "讚", "決定"],
+            reply: "太好了！那我們現在就一起去向老師報告我們這組的同樂會企劃吧！",
+            feedback: "🎉 共識順利達成！協商成功！",
+            type: "good"
+          },
+          {
             keywords: ["投票", "民主", "大家決定", "全班"],
             reply: "嗯... 投票也是個辦法，不過如果票數很接近可能還是有人不開心。你有沒有其他結合的方法？",
             feedback: "💡 提出投票是合法程序，但若能加上折衷討論會更好喔！",
             type: "normal"
-          },
-          {
-            keywords: ["互動", "熱鬧", "聊天", "理由", "原因"],
-            reply: "你說的也是啦，看電影確實大家比較沒辦法說話... 但我有找一部滿搞笑的喜劇片耶。",
-            feedback: "👍 說明自己的理由讓對方理解，成功邁出溝通一步！",
-            type: "normal"
           }
         ],
-        fallback: "我覺得你的想法也有道理，那我們來看看怎麼調配時間比較好！"
+        fallbackSequence: [
+          "我覺得你的想法也有道理，那我們來看看怎麼調配時間比較好！",
+          "不然我們去問問看小組其他人的看法，看看能不能各退一步？",
+          "太棒了，有你願意跟我討論，我們一定能做出最熱鬧的規劃！"
+        ]
       },
       {
         id: "04",
@@ -520,19 +551,16 @@
             type: "good"
           },
           {
-            keywords: ["今晚", "複習", "小考", "我也要", "需要"],
-            reply: "啊，對齁，你今晚也要準備小考！那我放學前在教室快速抄一下好了，謝謝你提醒我！",
-            feedback: "🌟 清楚說明自己的正當理由，讓對方理解你的難處！",
+            keywords: ["不客氣", "沒問題", "好的", "拍吧"],
+            reply: "幸好有你幫忙，不然我今天回家真的不知道該怎麼辦，感謝你的大方！",
+            feedback: "🌟 完美的拒絕與協助平衡！",
             type: "good"
-          },
-          {
-            keywords: ["沒辦法", "不行", "不要", "找別人"],
-            reply: "好吧... 那我再去問問看其他人好了。（氣氛稍微有點冷掉）",
-            feedback: "💡 雖然明確拒絕了，但如果加上「不好意思」或說明原因，語氣會更溫和喔！",
-            type: "normal"
           }
         ],
-        fallback: "沒關係啦！我了解你今晚也要用，我自己再想辦法處理，謝謝你喔！"
+        fallbackSequence: [
+          "沒關係啦！我了解你今晚也要用，我自己再想辦法處理，謝謝你喔！",
+          "謝謝你願意跟我說明你的難處，這樣我也比較不會誤會你不想理我！"
+        ]
       },
       {
         id: "05",
@@ -567,21 +595,12 @@
             reply: "太好了！那我們現在一起看螢幕，你邊講我邊修改，這樣比較快！",
             feedback: "🏆 讚！邀請共同面對問題並當面說明，效率高且溝通直接！",
             type: "good"
-          },
-          {
-            keywords: ["大綱", "架構", "範本", "寫一份"],
-            reply: "如果有大綱的話真的會幫大忙！那我等你傳大綱給我，我再繼續做！",
-            feedback: "🌟 提供具體的參考素材（大綱），非常有建設性的求助與協助！",
-            type: "good"
-          },
-          {
-            keywords: ["調整", "修改", "幫幫忙", "幫忙"],
-            reply: "真的嗎？太感謝你了，版面排版我真的很不擅長，有你幫忙太好了！",
-            feedback: "👍 展現分工互助的精神，很棒的團隊溝通！",
-            type: "normal"
           }
         ],
-        fallback: "沒問題，那我們現在一起把資料整理好，這節課結束前一定能做完！"
+        fallbackSequence: [
+          "沒問題，那我們現在一起把資料整理好，這節課結束前一定能做完！",
+          "有你跟我一起分工確認，感覺方向清晰多了！"
+        ]
       },
       {
         id: "06",
@@ -615,15 +634,12 @@
             reply: "有你這句話安心多了！那我們現在重新列出待辦清單，分頭處理！恭喜我們順利化解危機！",
             feedback: "🏆 完美發揮團隊合作與問題解決能力！您已達成最終綜合任務挑戰！",
             type: "good"
-          },
-          {
-            keywords: ["關心", "身體", "沒關係", "別擔心"],
-            reply: "對，先讓阿強好好休息。那我們兩個趕緊接手他留下來的工作吧！",
-            feedback: "🌟 展現高度同理心與應變能力，非常優秀！",
-            type: "good"
           }
         ],
-        fallback: "太好了！有你一起討論，這個突發狀況我們一定能順利解決！"
+        fallbackSequence: [
+          "太好了！有你一起討論，這個突發狀況我們一定能順利解決！",
+          "那我們現在分頭行動，隨時在群組回報進度喔！"
+        ]
       }
     ];
 
@@ -634,6 +650,7 @@
     let activePlayer = "P1"; // "P1" or "P2"
     let completedMissions = {}; // { 0: true, 1: true }
     let chatHistories = {}; // 保存各關卡的聊天記錄
+    let fallbackPointers = {}; // 記錄各關卡隨機備用對話索引
     let isRecording = false;
     let recognition = null;
 
@@ -807,12 +824,11 @@
       const label = nextP === 'P1' ? '學生 A' : '學生 B';
       console.log(`提示：下一輪可由 ${label} 操作`);
     }
-
-    /* 免 API 智慧意圖與關鍵字比對引擎 */
+    /* 免 API 智慧意圖與多輪對話動態比對引擎 */
     function matchOfflineResponse(inputText, mission) {
       const lowerText = inputText.toLowerCase();
 
-      // 比對離線庫中的關鍵字
+      // 1. 優先比對具體關鍵字
       for(let res of mission.responses) {
         for(let kw of res.keywords) {
           if(lowerText.includes(kw.toLowerCase())) {
@@ -821,27 +837,28 @@
         }
       }
 
-      // 特殊通用意圖判定
-      if(lowerText.includes('?') || lowerText.includes('？') || lowerText.includes('嗎') || lowerText.includes('呢')) {
-        return {
-          reply: "你問得很有深度耶！我覺得可以試看看，那你覺得接下來我們該怎麼做呢？",
-          feedback: "🌟 提問是延續對話的好方法！繼續保持！",
-          type: "good"
-        };
+      // 2. 獲取目前累積的對話輪數 (輪數越多，回覆越深入)
+      const historyLength = (chatHistories[currentMissionIdx] || []).length;
+
+      // 3. 多輪備用回應機制 (從 fallbackSequence 循環取出，不會重複講同一句)
+      if(!fallbackPointers[currentMissionIdx]) fallbackPointers[currentMissionIdx] = 0;
+      const sequence = mission.fallbackSequence || [mission.fallback];
+      const pointer = fallbackPointers[currentMissionIdx] % sequence.length;
+      fallbackPointers[currentMissionIdx]++;
+
+      const selectedFallback = sequence[pointer];
+
+      // 4. 動態組合高品質學習建議
+      let feedbackMsg = "💡 試著在句子裡加入更多具體細節（如地點、原因或具體建議），對話會更熱絡喔！";
+      if(inputText.length > 12) {
+        feedbackMsg = "🌟 回答得很充實！繼續保持自然的互動節奏。";
+      } else if(inputText.includes('嗎') || inputText.includes('？') || inputText.includes('?')) {
+        feedbackMsg = "👍 善用提問可以引導對方說更多細節！";
       }
 
-      if(lowerText.length > 15) {
-        return {
-          reply: "聽完你說的，覺得你考慮得很周到！謝謝你跟我分享這些想法。",
-          feedback: "🌟 你表達了非常完整的句子與想法！棒棒的！",
-          type: "good"
-        };
-      }
-
-      // 預設回應
       return {
-        reply: mission.fallback,
-        feedback: "💡 試著在句子裡加入更多具體細節或問句，對話會更熱絡喔！",
+        reply: selectedFallback,
+        feedback: feedbackMsg,
         type: "normal"
       };
     }
