@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>社交任務基地｜雙人互動教學版 (免API)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+  
+  :root {
+    --bg: #f3f7fc;
+    --panel: #ffffff;
+    --ink: #26364b;
+    --muted: #64748b;
+    --cyan: #168f91;
+    --violet: #7862c8;
+    --orange: #d97735;
+    --pink: #d95d91;
+    --line: #dce5f0;
+    --shadow: 0 14px 36px #29415b14;
+  }
+
+  body {
+    background: radial-gradient(ellipse at 8% 0%, #dff4f4 0, transparent 34%), radial-gradient(ellipse at 95% 12%, #eee8ff 0, transparent 32%), #f5f8fc;
+    color: var(--ink);
+    font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    user-select: none; /* 適合觸控大屏 */
+  }
+
+  /* 觸控大屏優化點擊範圍與按鈕反饋 */
+  button, input, textarea {
+    touch-action: manipulation;
+  }
+
+  .touch-btn {
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+  }
+  .touch-btn:active {
+    transform: scale(0.97);
+  }
+
+  .chat-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+  .chat-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .chat-scroll::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 99px;
+  }
+
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(217, 93, 145, 0.4); }
+    70% { box-shadow: 0 0 0 12px rgba(217, 93, 145, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(217, 93, 145, 0); }
+  }
+
+  .recording-active {
+    animation: pulse-ring 1.5s infinite;
+  }
+
+  /* 玩家燈號 */
+  .player-tag-p1 {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: white;
+  }
+  .player-tag-p2 {
+    background: linear-gradient(135deg, #d97706, #ea580c);
+    color: white;
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 lg:px-8 py-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-indigo-500 flex items-center justify-center text-white text-xl font-bold shadow-md">
+        ✦
+      </div>
+      <div>
+        <h1 class="text-lg lg:text-xl font-black text-slate-800 tracking-tight">社交任務基地 <span class="text-xs font-semibold px-2 py-0.5 bg-teal-100 text-teal-800 rounded-full">雙人大屏版 (免API)</span></h1>
+        <p class="text-xs text-slate-500 font-medium">高中社會技巧引導教學系統</p>
+      </div>
+    </div>
+
+    <!-- 雙人輪流切換器 -->
+    <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+      <span class="text-xs font-bold text-slate-500 px-2 hidden sm:inline">當前輪流：</span>
+      <button id="btnP1" onclick="switchPlayer('P1')" class="touch-btn px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all flex items-center gap-1.5 player-tag-p1">
+        <span>👤 學生 A</span>
+        <span id="badgeP1" class="w-2 h-2 rounded-full bg-white"></span>
+      </button>
+      <button id="btnP2" onclick="switchPlayer('P2')" class="touch-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+        <span>👥 學生 B</span>
+        <span id="badgeP2" class="w-2 h-2 rounded-full bg-slate-400 hidden"></span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button onclick="openHelpModal()" class="touch-btn px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl border border-slate-300 flex items-center gap-1">
+        💡 教師指南
+      </button>
+    </div>
+  </header>
+
+  <!-- 主要內容區 -->
+  <div class="max-w-7xl w-full mx-auto p-3 lg:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+    
+    <!-- 左側邊欄：任務選單 -->
+    <aside class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
+          <h2 class="text-sm font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+            <span>🧭</span> 任務地圖 (6大主題)
+          </h2>
+          <span class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md font-bold">免連網</span>
+        </div>
+        <nav id="missionNav" class="space-y-2">
+          <!-- 任務選單由 JS 動態生成 -->
+        </nav>
+      </div>
+
+      <div class="mt-4 p-3 bg-teal-50 border border-teal-100 rounded-xl text-xs text-teal-800 space-y-1">
+        <div class="font-bold flex items-center gap-1">👉 雙人輪流建議：</div>
+        <div>1. 學生 A 先回答第 1 題。</div>
+        <div>2. 點擊右上角切換至「學生 B」接續回應。</div>
+        <div>3. 兩人共同完成任務檢核表。</div>
+      </div>
+    </aside>
+
+    <!-- 中間主要區域：情境與對話區 -->
+    <main class="lg:col-span-6 flex flex-col gap-4">
+      
+      <!-- 頂部情境簡報卡片 -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 lg:p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="missionTitle" class="text-lg lg:text-xl font-extrabold text-slate-800">
+            任務 01｜開啟對話
+          </h2>
+          <span id="missionTag" class="px-2.5 py-1 bg-teal-100 text-teal-700 text-xs font-bold rounded-full">
+            SOCIAL SKILL · 01
+          </span>
+        </div>
+        
+        <div class="bg-gradient-to-r from-slate-50 to-teal-50/50 border border-slate-200 rounded-xl p-3.5 mb-3">
+          <span class="text-[10px] font-black text-amber-600 tracking-widest uppercase block mb-1">🎬 當前校園情境</span>
+          <p id="sceneText" class="text-sm text-slate-700 leading-relaxed font-medium">
+            加載中...
+          </p>
+        </div>
+
+        <!-- 思考與討論引導 -->
+        <div>
+          <span class="text-xs font-bold text-slate-500 mb-1.5 block">💬 引導思考（點擊可快速填入引導句）：</span>
+          <div id="discussionPrompts" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <!-- 動態生成引導題 -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 對話與互動視窗 -->
+      <section class="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col flex-1 overflow-hidden min-h-[420px]">
+        
+        <!-- NPC 頭部狀態 -->
+        <div class="bg-gradient-to-r from-teal-500 to-indigo-600 text-white px-4 py-3 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div id="avatar" class="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-2xl shadow-inner">
+              🧑🏻‍🎓
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <strong id="npcName" class="text-base font-bold">AI 同學｜小宇</strong>
+                <span id="playerTurnIndicator" class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">輪到：學生 A</span>
+              </div>
+              <p id="npcMood" class="text-xs text-teal-100 font-medium">正在等你開啟話題...</p>
+            </div>
+          </div>
+          <button onclick="resetChat()" class="touch-btn text-xs bg-white/10 hover:bg-white/20 text-white px-2.5 py-1.5 rounded-lg border border-white/20">
+            🔄 重來
+          </button>
+        </div>
+
+        <!-- 聊天訊息歷史記錄 -->
+        <div id="chatMessages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60 chat-scroll">
+          <!-- 訊息由 JS 動態渲染 -->
+        </div>
+
+        <!-- 即時溝通品質反饋 (系統提示) -->
+        <div id="feedbackBanner" class="hidden px-4 py-2 text-xs font-semibold flex items-center justify-between border-t transition-all">
+          <!-- 系統即時提示 -->
+        </div>
+
+        <!-- 快速推薦句子快捷列 -->
+        <div class="px-4 py-2 bg-slate-100/80 border-t border-slate-200">
+          <span class="text-[11px] font-bold text-slate-500 block mb-1">💡 快捷選擇句子（點擊帶入）：</span>
+          <div id="quickReplies" class="flex flex-wrap gap-1.5">
+            <!-- 動態生成快速回答 -->
+          </div>
+        </div>
+
+        <!-- 輸入與對話發送列 -->
+        <div class="p-3 bg-white border-t border-slate-200">
+          <div class="flex items-center gap-2">
+            <textarea id="userInput" rows="1" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 resize-none" placeholder="請輸入或使用語音輸入對話... (Enter 發送)"></textarea>
+            
+            <!-- 語音輸入按鈕 -->
+            <button id="micBtn" onclick="toggleMic()" class="touch-btn w-11 h-11 border border-slate-300 hover:bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0" title="語音轉文字">
+              🎙️
+            </button>
+            
+            <!-- 發送按鈕 -->
+            <button id="sendBtn" onclick="handleSendMessage()" class="touch-btn px-5 h-11 bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-600 hover:to-indigo-700 text-white font-bold rounded-xl text-sm flex items-center gap-1 flex-shrink-0 shadow-md">
+              發送 🚀
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1 flex justify-between px-1">
+            <span>語音辨識與朗讀使用瀏覽器原生功能，完全無須 API。</span>
+            <span id="charCount">0 字</span>
+          </p>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- 右側邊欄：溝通教練與任務檢核 -->
+    <aside class="lg:col-span-3 flex flex-col gap-4">
+      
+      <!-- 溝通教練提示卡 -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-2">
+          <span>🧭</span> 溝通教練求助
+        </h3>
+        <p class="text-xs text-slate-500 mb-3">如果不知道怎麼接話，可以點選下方按紐獲取提示：</p>
+        
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <button onclick="showCoachHint('keyword')" class="touch-btn p-2 text-left bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-xl text-xs text-slate-700 font-medium">
+            🔎 關鍵字提示
+          </button>
+          <button onclick="showCoachHint('sentence')" class="touch-btn p-2 text-left bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 rounded-xl text-xs text-slate-700 font-medium">
+            🗣️ 句型開頭
+          </button>
+          <button onclick="showCoachHint('example')" class="touch-btn p-2 text-left bg-slate-50 hover:bg-amber-50 border border-slate-200 hover:border-amber-300 rounded-xl text-xs text-slate-700 font-medium">
+            ✨ 良好示範
+          </button>
+          <button onclick="showCoachHint('repeat')" class="touch-btn p-2 text-left bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-300 rounded-xl text-xs text-slate-700 font-medium">
+            🐢 請求澄清
+          </button>
+        </div>
+
+        <!-- 提示內容顯示框 -->
+        <div id="coachHintBox" class="hidden p-3 bg-indigo-50/80 border border-indigo-200 rounded-xl text-xs text-indigo-900 leading-relaxed">
+        </div>
+      </section>
+
+      <!-- 任務目標檢核表 -->
+      <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5 mb-2">
+          <span>🎯</span> 本關檢核目標
+        </h3>
+        <div id="goalChecklist" class="space-y-2 mb-3 text-xs">
+          <!-- JS 動態帶入 -->
+        </div>
+        <button onclick="completeCurrentMission()" class="touch-btn w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow">
+          ✓ 標記本關卡完成
+        </button>
+      </section>
+
+      <!-- 雙人合作延伸練習卡 -->
+      <section class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+        <h3 class="text-sm font-bold text-amber-900 flex items-center gap-1.5 mb-1">
+          <span>🤝</span> 大屏實體對練卡
+        </h3>
+        <p id="pairTaskText" class="text-xs text-amber-800 leading-relaxed font-medium">
+          載入中...
+        </p>
+      </section>
+
+    </aside>
+
+  </div>
+
+  <!-- 底部頁腳與教師說明彈窗 -->
+  <footer class="bg-white border-t border-slate-200 py-3 text-center text-xs text-slate-400">
+    社交任務基地 · 雙人觸控大屏互動教學版 (無須API)
+  </footer>
+
+  <!-- 教師指南 Modal 彈窗 -->
+  <div id="helpModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white max-w-xl w-full rounded-2xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h3 class="text-lg font-bold text-slate-800">👩‍🏫 教師使用指南與教學設計說明</h3>
+        <button onclick="closeHelpModal()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+        <p class="font-bold text-teal-700">Q1：這個網頁真的完全不用設定 API 金鑰或付費嗎？</p>
+        <p>是的！本網頁採用「本機 Rule-based 意圖辨識對話引擎」，將高中社會技巧常規情境寫入前置邏輯。學生輸入時系統會判斷「是否有提問」、「是否有同理」、「是否表達界線」等，給予即時反應與溝通建議，安全、穩定且完全免費。</p>
+        
+        <p class="font-bold text-teal-700">Q2：觸控大屏上如何帶領 2 位學生進行？</p>
+        <p>1. 點擊右上角「學生 A / 學生 B」按紐，可切換當前回應者的身分。<br>
+           2. 建議讓一位學生先在畫面上點選或打字，另一位學生進行口頭追問或切換切換燈號接續對話。<br>
+           3. 搭配右下角「大屏實體對練卡」，完成線上對話後，讓兩人在大屏前直接進行口語角色扮演。</p>
+        
+        <p class="font-bold text-teal-700">Q3：語音輸入與朗讀支援度？</p>
+        <p>本系統使用瀏覽器原生的 Web Speech API。在最新版 Google Chrome、Microsoft Edge 瀏覽器上支援度最佳。請確保允許瀏覽器使用麥克風權限。</p>
+      </div>
+      <div class="mt-5 text-right">
+        <button onclick="closeHelpModal()" class="px-4 py-2 bg-slate-800 text-white rounded-xl font-bold text-xs">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. 任務資料資料庫 (6 大高中社會技巧任務)
+       ========================================================================== */
+    const missions = [
+      {
+        id: "01",
+        title: "開啟對話",
+        npc: "小宇",
+        avatar: "🧑🏻‍🎓",
+        mood: "下課時間 · 整理漫畫中",
+        scene: "午休剛結束，你走進教室看到同學小宇正一個人整理桌上的漫畫與書包。他看見你走近，抬頭笑了笑。",
+        discussion: [
+          "觀察小宇現在正在做什麼？",
+          "怎樣開頭比較自然不尷尬？",
+          "如果對方只回「對啊」，能怎麼接話？"
+        ],
+        opening: "嗨！你今天午休也留在教室喔？我剛看了一本漫畫覺得超好看的。",
+        quickReplies: [
+          "嗨！你在整理什麼漫畫呀？",
+          "我也很喜歡看漫畫，你看哪一部？",
+          "下午第一節課是什麼你記得嗎？",
+          "你看起來有點忙，需要幫忙嗎？"
+        ],
+        goals: [
+          "練習使用親切的招呼用語開啟話題",
+          "根據對方的情境或物品提出衍生問題",
+          "完成至少 2~3 個來回的自然對話"
+        ],
+        pair: "【雙人卡】學生 A 當開頭者，學生 B 當對應者。抽出「興趣卡（如動漫/籃球/音樂）」，進行 3 句式的開啟話題練習。",
+        // 離線對話意圖與響應庫
+        responses: [
+          {
+            keywords: ["哪一部", "什麼漫畫", "看什麼", "介紹", "這本"],
+            reply: "這本是《排球少年》！裡面的比賽過程超熱血的，你有看過嗎？",
+            feedback: "🌟 太棒了！你針對對方提起的物品提出了具體問題，這是很好的延伸回應！",
+            type: "good"
+          },
+          {
+            keywords: ["忙", "幫忙", "拿", "整理"],
+            reply: "啊！謝謝你，我只是在把借來的漫畫收進書包而已，很快就好了！你今天午餐吃飽了嗎？",
+            feedback: "💡 展現體貼與關心也是很讚的開場方式喔！",
+            type: "good"
+          },
+          {
+            keywords: ["嗨", "你好", "哈囉", "對啊", "早"],
+            reply: "哈囉！你今天看起來心情不錯耶，等一下放學要直接回家嗎？",
+            feedback: "👍 順暢的打招呼，接下來可以試著加上一個小提問接續對話！",
+            type: "normal"
+          },
+          {
+            keywords: ["課程", "課", "上課", "科目", "教室"],
+            reply: "等一下好像是歷史課吧！要記得帶課本喔。你歷史報告做完了嗎？",
+            feedback: "👍 從校園共同話題（課業）切入也是很安全的作法！",
+            type: "normal"
+          }
+        ],
+        fallback: "對呀！對了，你這週末有沒有打算去哪裡玩？還是留在家休息？"
+      },
+      {
+        id: "02",
+        title: "傾聽與理解",
+        npc: "以晴",
+        avatar: "👩🏻‍🎓",
+        mood: "走廊相遇 · 興奮分享中",
+        scene: "下課時，以晴走過來說：「我週末去看了一場AI數位展覽，裡面有好多可以互動的裝置，真的超級酷！」",
+        discussion: [
+          "以晴現在的情緒是怎樣的？",
+          "要怎麼回應才能表示你「有在聽」？",
+          "如果你對展覽沒興趣，該怎麼有禮貌地接話？"
+        ],
+        opening: "我週末去看了一場展覽，裡面有好多很酷的互動裝置！你有去過類似的展嗎？",
+        quickReplies: [
+          "聽起來好酷！是什麼樣的互動裝置啊？",
+          "我沒有去過耶，妳最喜歡哪一個部分？",
+          "感覺妳玩得很開心！是在哪裡辦的展覽？",
+          "展覽門票會不會很貴呀？"
+        ],
+        goals: [
+          "識別對方說話時的情緒與意圖",
+          "使用「重申重點」或「驚嘆語」給予正向反饋",
+          "提出追問讓對方能繼續分享"
+        ],
+        pair: "【雙人卡】學生 B 講述一件週末小事，學生 A 練習用「重申關鍵字 + 追問」來回應。",
+        responses: [
+          {
+            keywords: ["哪裡", "地點", "在哪", "辦在哪"],
+            reply: "是在松山文創園區！那邊空間蠻大的，而且憑學生證買票還有優惠喔！",
+            feedback: "🌟 提問地點讓對話有明確的資訊延續，很棒！",
+            type: "good"
+          },
+          {
+            keywords: ["什麼裝置", "酷", "最喜歡", "哪些", "玩法"],
+            reply: "有一個投影牆，你站在前面揮手就會出現光影粒子！我在那邊玩了超久、拍了好多照片！",
+            feedback: "🌟 針對對方興奮的點深入詢問，對方會感受到被尊重與傾聽！",
+            type: "good"
+          },
+          {
+            keywords: ["票價", "門票", "貴", "多少錢"],
+            reply: "學生票大約 200 塊，我覺得物超所值！你有興趣的話我可以傳官網連結給你看！",
+            feedback: "👍 切中實際資訊的詢問，很順暢！",
+            type: "normal"
+          }
+        ],
+        fallback: "真的！我那時候還跟朋友在那邊拍照拍了很久，如果你下次有興趣我們也可以一起去！"
+      },
+      {
+        id: "03",
+        title: "協商與合作",
+        npc: "阿哲",
+        avatar: "🧑🏽‍🎓",
+        mood: "組長討論 · 意見不一致",
+        scene: "你們這組要規劃同樂會活動。你想辦「桌遊競賽」，但阿哲堅持想辦「電影欣賞」，兩個人時間只夠選一個。",
+        discussion: [
+          "阿哲的想法跟你有什麼不同？",
+          "直接說「你的點子很爛」會發生什麼事？",
+          "要怎麼說出折衷或結合的方案？"
+        ],
+        opening: "我覺得同樂會辦電影欣賞比較放鬆啦，看電影大家都不用動腦。你為什麼想辦桌遊？",
+        quickReplies: [
+          "因為桌遊大家可以一起互動，感覺比較熱鬧！",
+          "那我們能不能前半段看短片，後半段玩桌遊？",
+          "我想先聽聽你想看哪一部電影？",
+          "要不要全班投票決定？"
+        ],
+        goals: [
+          "清楚說明自己的點子與理由（不加情緒性言語）",
+          "先認同對方點子的優點，再提出雙贏方案",
+          "達成協商共識"
+        ],
+        pair: "【雙人卡】學生 A 堅持買披薩，學生 B 堅持買炸雞。練習找出「合買套餐」或「一人一半」的協商句型。",
+        responses: [
+          {
+            keywords: ["結合", "一半", "前半", "後半", "兩種都", "折衷"],
+            reply: "這個主意好像不錯耶！前面選一部短的片看 40 分鐘，剩下時間拿來玩桌遊，兩邊都照顧到了！",
+            feedback: "🏆 完美！你提出了兼顧雙方需求的「折衷雙贏方案」！",
+            type: "good"
+          },
+          {
+            keywords: ["投票", "民主", "大家決定", "全班"],
+            reply: "嗯... 投票也是個辦法，不過如果票數很接近可能還是有人不開心。你有沒有其他結合的方法？",
+            feedback: "💡 提出投票是合法程序，但若能加上折衷討論會更好喔！",
+            type: "normal"
+          },
+          {
+            keywords: ["互動", "熱鬧", "聊天", "理由", "原因"],
+            reply: "你說的也是啦，看電影確實大家比較沒辦法說話... 但我有找一部滿搞笑的喜劇片耶。",
+            feedback: "👍 說明自己的理由讓對方理解，成功邁出溝通一步！",
+            type: "normal"
+          }
+        ],
+        fallback: "我覺得你的想法也有道理，那我們來看看怎麼調配時間比較好！"
+      },
+      {
+        id: "04",
+        title: "表達界線與拒絕",
+        npc: "佳佳",
+        avatar: "👩🏽‍🎓",
+        mood: "下課時間 · 提出請求",
+        scene: "佳佳走過來跟你說：「我這節課筆記沒抄完，明天要小考，你可以把筆記本借我帶回家抄嗎？」但你自己晚上也需要用。",
+        discussion: [
+          "如果不想借，一定要勉強自己答應嗎？",
+          "怎麼拒絕才能「溫和但堅定」？",
+          "拒絕後可以提供什麼替代幫助？"
+        ],
+        opening: "可以借我你的歷史筆記帶回家抄嗎？我今天上課恍神好多沒寫到，拜託啦～",
+        quickReplies: [
+          "不好意思耶，我今晚自己也需要複習小考。",
+          "筆記不能帶走，但我可以用手機拍給妳看！",
+          "我放學前可以借妳抄 10 分鐘，放學我要帶回家。",
+          "沒辦法耶，你去找別人借吧。"
+        ],
+        goals: [
+          "明確表達自己的困難與界線",
+          "使用禮貌溫和的拒絕句型（如：不好意思...）",
+          "提出替代的協助方案（替代選項）"
+        ],
+        pair: "【雙人卡】學生 A 向 學生 B 借私人物品，學生 B 練習用「同理 + 說明困難 + 替代方案」順暢拒絕。",
+        responses: [
+          {
+            keywords: ["拍照", "照片", "手機", "LINE", "傳給"],
+            reply: "對耶！用拍的就可以了！這樣就不會耽誤到你複習了，太謝謝你了，那放學借我拍幾張！",
+            feedback: "🏆 太棒了！拒絕本體但給出「替代方案」，既維護自己的權益又不傷感情！",
+            type: "good"
+          },
+          {
+            keywords: ["今晚", "複習", "小考", "我也要", "需要"],
+            reply: "啊，對齁，你今晚也要準備小考！那我放學前在教室快速抄一下好了，謝謝你提醒我！",
+            feedback: "🌟 清楚說明自己的正當理由，讓對方理解你的難處！",
+            type: "good"
+          },
+          {
+            keywords: ["沒辦法", "不行", "不要", "找別人"],
+            reply: "好吧... 那我再去問問看其他人好了。（氣氛稍微有點冷掉）",
+            feedback: "💡 雖然明確拒絕了，但如果加上「不好意思」或說明原因，語氣會更溫和喔！",
+            type: "normal"
+          }
+        ],
+        fallback: "沒關係啦！我了解你今晚也要用，我自己再想辦法處理，謝謝你喔！"
+      },
+      {
+        id: "05",
+        title: "求助與資訊交換",
+        npc: "小凱",
+        avatar: "🧑🏻‍🦱",
+        mood: "實作課 · 遭遇卡關",
+        scene: "你在進行分組自主學習專題，你負責找資料，小凱負責做簡報。但小凱做出的版面有點混亂，且缺了關鍵數據。",
+        discussion: [
+          "要怎麼跟夥伴說明當前遇到的問題？",
+          "如何具體指出需要幫忙的地方？",
+          "怎麼確認兩人理解一致？"
+        ],
+        opening: "我簡報做了一半，但感覺排版怪怪的，而且你給我的數據我有點不知道要放哪一頁。",
+        quickReplies: [
+          "那我們一起看螢幕，我跟你說明數據的意思！",
+          "第 3 頁的圖表我可以幫你調整排版，你覺得呢？",
+          "你需要我先寫一份簡報大綱給你參考嗎？",
+          "你哪裡看不懂？直接問我。"
+        ],
+        goals: [
+          "清晰具體地描述目前遇到的問題",
+          "提出具體可執行的合作支援行動",
+          "確認彼此理解並安排下一步"
+        ],
+        pair: "【雙人卡】兩人模擬完成一張海報，A 負責畫圖、B 負責文字。練習向對方明確要求支援與確認版面。",
+        responses: [
+          {
+            keywords: ["一起看", "螢幕", "對一下", "說明", "解釋"],
+            reply: "太好了！那我們現在一起看螢幕，你邊講我邊修改，這樣比較快！",
+            feedback: "🏆 讚！邀請共同面對問題並當面說明，效率高且溝通直接！",
+            type: "good"
+          },
+          {
+            keywords: ["大綱", "架構", "範本", "寫一份"],
+            reply: "如果有大綱的話真的會幫大忙！那我等你傳大綱給我，我再繼續做！",
+            feedback: "🌟 提供具體的參考素材（大綱），非常有建設性的求助與協助！",
+            type: "good"
+          },
+          {
+            keywords: ["調整", "修改", "幫你", "幫忙"],
+            reply: "真的嗎？太感謝你了，版面排版我真的很不擅長，有你幫忙太好了！",
+            feedback: "👍 展現分工互助的精神，很棒的團隊溝通！",
+            type: "normal"
+          }
+        ],
+        fallback: "沒問題，那我們現在一起把資料整理好，這節課結束前一定能做完！"
+      },
+      {
+        id: "06",
+        title: "綜合合作挑戰",
+        npc: "任務夥伴",
+        avatar: "🤖",
+        mood: "最終關卡 · 全能溝通考驗",
+        scene: "你們要共同策劃「班級校外教學計畫」。需要決定地點、預算分工，並且處理同伴突然生病無法參加的突發狀況。",
+        discussion: [
+          "遇到突發狀況時，第一步該怎麼處理？",
+          "如何整合前面學過的「傾聽、協商、求助」技巧？"
+        ],
+        opening: "剛剛接到通知，原本要負責聯絡遊覽車的阿強生病請假了！我們這組現在少一個人，行程有點卡住。",
+        quickReplies: [
+          "沒關係，阿強負責的部分我可以先接手！",
+          "我們重新分工，你負責聯絡，我負責統計人數。",
+          "先關心阿強的身體，我們把目前待辦事項列出來。",
+          "怎麼會這樣！那現在怎麼辦？"
+        ],
+        goals: [
+          "展現臨危不亂的同理與解決問題態度",
+          "進行任務重新分工與共識確認",
+          "完成最終挑戰標記"
+        ],
+        pair: "【雙人終極卡】雙人合作在觸控大屏上規劃一個 3 步驟的「突發狀況應變方案」。",
+        responses: [
+          {
+            keywords: ["接手", "分工", "列出來", "我來", "負責"],
+            reply: "有你這句話安心多了！那我們現在重新列出待辦清單，分頭處理！恭喜我們順利化解危機！",
+            feedback: "🏆 完美發揮團隊合作與問題解決能力！您已達成最終綜合任務挑戰！",
+            type: "good"
+          },
+          {
+            keywords: ["關心", "身體", "沒關係", "別擔心"],
+            reply: "對，先讓阿強好好休息。那我們兩個趕緊接手他留下來的工作吧！",
+            feedback: "🌟 展現高度同理心與應變能力，非常優秀！",
+            type: "good"
+          }
+        ],
+        fallback: "太好了！有你一起討論，這個突發狀況我們一定能順利解決！"
+      }
+    ];
+
+    /* ==========================================================================
+       2. 系統狀態管理 (State)
+       ========================================================================== */
+    let currentMissionIdx = 0;
+    let activePlayer = "P1"; // "P1" or "P2"
+    let completedMissions = {}; // { 0: true, 1: true }
+    let chatHistories = {}; // 保存各關卡的聊天記錄
+    let isRecording = false;
+    let recognition = null;
+
+    /* ==========================================================================
+       3. 初始化與渲染 logic
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      initMissionNav();
+      loadMission(0);
+      setupInputListeners();
+    });
+
+    function initMissionNav() {
+      const nav = document.getElementById('missionNav');
+      nav.innerHTML = missions.map((m, idx) => `
+        <button onclick="selectMission(${idx})" id="navBtn_${idx}" class="touch-btn w-full text-left p-2.5 rounded-xl border flex items-center justify-between transition-all ${idx === 0 ? 'bg-teal-50 border-teal-300 text-teal-900 font-bold shadow-sm' : 'bg-slate-50/50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
+          <div class="flex items-center gap-2.5">
+            <span id="navIcon_${idx}" class="w-6 h-6 rounded-lg ${completedMissions[idx] ? 'bg-teal-500 text-white' : 'bg-slate-200 text-slate-600'} text-xs font-black flex items-center justify-center">
+              ${completedMissions[idx] ? '✓' : m.id}
+            </span>
+            <span class="text-xs font-bold">${m.title}</span>
+          </div>
+          <span class="text-[10px] ${completedMissions[idx] ? 'text-teal-600 font-bold' : 'text-slate-400'}">
+            ${completedMissions[idx] ? '已完成' : '挑戰'}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function selectMission(idx) {
+      currentMissionIdx = idx;
+      // 更新 Nav 樣式
+      missions.forEach((_, i) => {
+        const btn = document.getElementById(`navBtn_${i}`);
+        if(btn) {
+          if(i === idx) {
+            btn.className = "touch-btn w-full text-left p-2.5 rounded-xl border flex items-center justify-between transition-all bg-teal-50 border-teal-300 text-teal-900 font-bold shadow-sm";
+          } else {
+            btn.className = "touch-btn w-full text-left p-2.5 rounded-xl border flex items-center justify-between transition-all bg-slate-50/50 border-slate-200 text-slate-600 hover:bg-slate-100";
+          }
+        }
+      });
+      loadMission(idx);
+    }
+
+    function loadMission(idx) {
+      const m = missions[idx];
+      document.getElementById('missionTitle').textContent = `任務 ${m.id}｜${m.title}`;
+      document.getElementById('missionTag').textContent = `SOCIAL SKILL · ${m.id}`;
+      document.getElementById('sceneText').textContent = m.scene;
+      document.getElementById('avatar').textContent = m.avatar;
+      document.getElementById('npcName').textContent = `AI 同學｜${m.npc}`;
+      document.getElementById('npcMood').textContent = m.mood;
+      document.getElementById('pairTaskText').textContent = m.pair;
+
+      // 載入引導討論
+      document.getElementById('discussionPrompts').innerHTML = m.discussion.map((q, i) => `
+        <button onclick="fillPrompt('${q}')" class="touch-btn text-left p-2 bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 rounded-lg text-[11px] text-slate-600 leading-snug">
+          <strong class="text-teal-700 block">Q${i+1}</strong> ${q}
+        </button>
+      `).join('');
+
+      // 載入快捷回答
+      document.getElementById('quickReplies').innerHTML = m.quickReplies.map(r => `
+        <button onclick="fillQuickReply('${r}')" class="touch-btn px-2.5 py-1 bg-white hover:bg-teal-50 border border-slate-300 hover:border-teal-400 rounded-lg text-xs text-slate-700 font-medium shadow-2xs">
+          ${r}
+        </button>
+      `).join('');
+
+      // 載入檢核目標
+      document.getElementById('goalChecklist').innerHTML = m.goals.map((g, i) => `
+        <label class="flex items-start gap-2 p-1.5 bg-slate-50 rounded-lg border border-slate-100 cursor-pointer">
+          <input type="checkbox" class="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4">
+          <span class="text-slate-700 leading-tight">${g}</span>
+        </label>
+      `).join('');
+
+      // 隱藏教練求助與反饋
+      document.getElementById('coachHintBox').classList.add('hidden');
+      hideFeedbackBanner();
+
+      // 初始化或還原聊天記錄
+      if(!chatHistories[idx]) {
+        chatHistories[idx] = [
+          { sender: 'npc', text: m.opening, player: null }
+        ];
+      }
+      renderChatMessages();
+    }
+
+    /* ==========================================================================
+       4. 雙人輪流切換與對話邏輯 (Two-Player & Conversation)
+       ========================================================================== */
+    function switchPlayer(player) {
+      activePlayer = player;
+      const btnP1 = document.getElementById('btnP1');
+      const btnP2 = document.getElementById('btnP2');
+      const badgeP1 = document.getElementById('badgeP1');
+      const badgeP2 = document.getElementById('badgeP2');
+      const indicator = document.getElementById('playerTurnIndicator');
+
+      if(player === 'P1') {
+        btnP1.className = "touch-btn px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all flex items-center gap-1.5 player-tag-p1";
+        btnP2.className = "touch-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5";
+        badgeP1.classList.remove('hidden');
+        badgeP2.classList.add('hidden');
+        indicator.textContent = "輪到：學生 A";
+      } else {
+        btnP2.className = "touch-btn px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all flex items-center gap-1.5 player-tag-p2";
+        btnP1.className = "touch-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5";
+        badgeP2.classList.remove('hidden');
+        badgeP1.classList.add('hidden');
+        indicator.textContent = "輪到：學生 B";
+      }
+    }
+
+    function fillPrompt(text) {
+      const input = document.getElementById('userInput');
+      input.value = `我想對這題表達想法：${text}`;
+      input.focus();
+      updateCharCount();
+    }
+
+    function fillQuickReply(text) {
+      document.getElementById('userInput').value = text;
+      handleSendMessage();
+    }
+
+    function handleSendMessage() {
+      const input = document.getElementById('userInput');
+      const text = input.value.trim();
+      if(!text) return;
+
+      const idx = currentMissionIdx;
+      // 1. 記錄使用者輸入
+      chatHistories[idx].push({
+        sender: 'user',
+        text: text,
+        player: activePlayer
+      });
+
+      input.value = '';
+      updateCharCount();
+      renderChatMessages();
+
+      // 2. 本地意圖分析與 NPC 算力響應
+      setTimeout(() => {
+        const responseData = matchOfflineResponse(text, missions[idx]);
+        
+        chatHistories[idx].push({
+          sender: 'npc',
+          text: responseData.reply,
+          player: null
+        });
+
+        renderChatMessages();
+        showFeedbackBanner(responseData.feedback, responseData.type);
+
+        // 自動建議切換下一位學生
+        togglePlayerAuto();
+      }, 500);
+    }
+
+    function togglePlayerAuto() {
+      // 在學生回答完並獲得回應後，提示可換人
+      const nextP = activePlayer === 'P1' ? 'P2' : 'P1';
+      const label = nextP === 'P1' ? '學生 A' : '學生 B';
+      console.log(`提示：下一輪可由 ${label} 操作`);
+    }
+
+    /* 免 API 智慧意圖與關鍵字比對引擎 */
+    function matchOfflineResponse(inputText, mission) {
+      const lowerText = inputText.toLowerCase();
+
+      // 比對離線庫中的關鍵字
+      for(let res of mission.responses) {
+        for(let kw of res.keywords) {
+          if(lowerText.includes(kw.toLowerCase())) {
+            return res;
+          }
+        }
+      }
+
+      // 特殊通用意圖判定
+      if(lowerText.includes('?') || lowerText.includes('？') || lowerText.includes('嗎') || lowerText.includes('呢')) {
+        return {
+          reply: "你問得很有深度耶！我覺得可以試看看，那你覺得接下來我們該怎麼做呢？",
+          feedback: "🌟 提問是延續對話的好方法！繼續保持！",
+          type: "good"
+        };
+      }
+
+      if(lowerText.length > 15) {
+        return {
+          reply: "聽完你說的，覺得你考慮得很周到！謝謝你跟我分享這些想法。",
+          feedback: "🌟 你表達了非常完整的句子與想法！棒棒的！",
+          type: "good"
+        };
+      }
+
+      // 預設回應
+      return {
+        reply: mission.fallback,
+        feedback: "💡 試著在句子裡加入更多具體細節或問句，對話會更熱絡喔！",
+        type: "normal"
+      };
+    }
+
+    function renderChatMessages() {
+      const container = document.getElementById('chatMessages');
+      const history = chatHistories[currentMissionIdx] || [];
+      const m = missions[currentMissionIdx];
+
+      container.innerHTML = history.map((msg, i) => {
+        if(msg.sender === 'npc') {
+          return `
+            <div class="flex items-start gap-2.5 max-w-[85%]">
+              <div class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-sm flex-shrink-0 border border-indigo-200">
+                ${m.avatar}
+              </div>
+              <div>
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-2xs text-xs sm:text-sm text-slate-800 leading-relaxed">
+                  ${escapeHtml(msg.text)}
+                </div>
+                <button onclick="speakText('${escapeHtml(msg.text)}')" class="touch-btn text-[10px] text-slate-400 hover:text-teal-600 mt-1 flex items-center gap-1">
+                  🔊 朗讀這段話
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          const isP1 = msg.player === 'P1';
+          const badgeClass = isP1 ? 'bg-sky-600 text-white' : 'bg-amber-600 text-white';
+          const pName = isP1 ? '學生 A' : '學生 B';
+
+          return `
+            <div class="flex items-start justify-end gap-2.5 max-w-[85%] ml-auto">
+              <div class="flex flex-col items-end">
+                <span class="text-[9px] font-bold px-1.5 py-0.2 rounded mb-0.5 ${badgeClass}">
+                  ${pName}
+                </span>
+                <div class="${isP1 ? 'bg-gradient-to-r from-sky-500 to-blue-600' : 'bg-gradient-to-r from-amber-500 to-orange-600'} text-white rounded-2xl rounded-tr-none p-3 shadow-2xs text-xs sm:text-sm leading-relaxed">
+                  ${escapeHtml(msg.text)}
+                </div>
+              </div>
+              <div class="w-8 h-8 rounded-xl ${isP1 ? 'bg-sky-100 text-sky-700' : 'bg-amber-100 text-amber-700'} font-bold flex items-center justify-center text-xs flex-shrink-0 border">
+                ${isP1 ? '👤' : '👥'}
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function resetChat() {
+      chatHistories[currentMissionIdx] = [
+        { sender: 'npc', text: missions[currentMissionIdx].opening, player: null }
+      ];
+      hideFeedbackBanner();
+      renderChatMessages();
+    }
+
+    /* ==========================================================================
+       5. 即時反饋與溝通教練 (Feedback & Coach)
+       ========================================================================== */
+    function showFeedbackBanner(text, type) {
+      const banner = document.getElementById('feedbackBanner');
+      banner.classList.remove('hidden', 'bg-teal-50', 'text-teal-800', 'border-teal-200', 'bg-amber-50', 'text-amber-800', 'border-amber-200');
+      
+      if(type === 'good') {
+        banner.classList.add('bg-teal-50', 'text-teal-800', 'border-teal-200');
+      } else {
+        banner.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+      }
+
+      banner.innerHTML = `
+        <span>${text}</span>
+        <button onclick="hideFeedbackBanner()" class="text-xs opacity-60 hover:opacity-100">✕</button>
+      `;
+    }
+
+    function hideFeedbackBanner() {
+      document.getElementById('feedbackBanner').classList.add('hidden');
+    }
+
+    function showCoachHint(kind) {
+      const m = missions[currentMissionIdx];
+      const box = document.getElementById('coachHintBox');
+      box.classList.remove('hidden');
+
+      let content = "";
+      if(kind === 'keyword') {
+        content = `💡 <b>關鍵字提示：</b> 試著提及「${m.responses[0]?.keywords[0] || '對方的感受'}」或針對剛才聽到的訊息提問。`;
+      } else if(kind === 'sentence') {
+        content = `🗣️ <b>句型開頭：</b><br>• 「我覺得你的想法很棒，因為...」<br>• 「關於這個，我有個小問題想請教...」<br>• 「如果是我的話，我可能會...」`;
+      } else if(kind === 'example') {
+        content = `✨ <b>示範回應：</b><br>「${m.quickReplies[0]}」`;
+      } else if(kind === 'repeat') {
+        content = `🐢 <b>澄清句型：</b><br>「不好意思，我剛才沒有聽得很清楚，可以請你再說明一次嗎？」`;
+      }
+
+      box.innerHTML = content;
+    }
+
+    function completeCurrentMission() {
+      completedMissions[currentMissionIdx] = true;
+      initMissionNav();
+      alert(`🎉 恭喜完成 任務 ${missions[currentMissionIdx].id}！已經為您記錄成果。`);
+    }
+
+    /* ==========================================================================
+       6. 瀏覽器 Web Speech API (語音輸入與語音合成)
+       ========================================================================== */
+    function setupInputListeners() {
+      const input = document.getElementById('userInput');
+      input.addEventListener('input', updateCharCount);
+      input.addEventListener('keydown', (e) => {
+        if(e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          handleSendMessage();
+        }
+      });
+    }
+
+    function updateCharCount() {
+      const len = document.getElementById('userInput').value.length;
+      document.getElementById('charCount').textContent = `${len} 字`;
+    }
+
+    function toggleMic() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('您的瀏覽器不支援語音辨識功能，建議使用 Google Chrome 或 Microsoft Edge 開啟。');
+        return;
+      }
+
+      const micBtn = document.getElementById('micBtn');
+
+      if (isRecording) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'zh-TW';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        micBtn.classList.add('bg-rose-100', 'text-rose-600', 'border-rose-300', 'recording-active');
+        micBtn.innerHTML = '🛑';
+      };
+
+      recognition.onresult = (e) => {
+        let transcript = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript;
+        }
+        document.getElementById('userInput').value = transcript;
+        updateCharCount();
+      };
+
+      recognition.onerror = () => {
+        stopMicState();
+      };
+
+      recognition.onend = () => {
+        stopMicState();
+      };
+
+      recognition.start();
+    }
+
+    function stopMicState() {
+      isRecording = false;
+      const micBtn = document.getElementById('micBtn');
+      micBtn.classList.remove('bg-rose-100', 'text-rose-600', 'border-rose-300', 'recording-active');
+      micBtn.innerHTML = '🎙️';
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        alert('您的瀏覽器不支援語音朗讀功能。');
+        return;
+      }
+      window.speechSynthesis.cancel(); // 停止先前的聲音
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'zh-TW';
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    /* Modal 控制 */
+    function openHelpModal() {
+      document.getElementById('helpModal').classList.remove('hidden');
+    }
+    function closeHelpModal() {
+      document.getElementById('helpModal').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
