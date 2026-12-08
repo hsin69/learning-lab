@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 週｜他是故意的嗎？</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: #f6f4ef; color: #1f2933; display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; padding: 12px 20px;
+    background: #2f6f73; color: #fff;
+  }
+  header .title { font-size: 22px; font-weight: 800; white-space: nowrap; }
+  .steps { display: flex; gap: 6px; flex: 1; }
+  .dot { flex: 1; height: 10px; border-radius: 5px; background: rgba(255,255,255,.3); }
+  .dot.done { background: #f2c14e; }
+  .dot.now { background: #fff; }
+  main { flex: 1; overflow-y: auto; padding: 24px 28px; }
+  footer {
+    display: flex; justify-content: space-between; padding: 12px 20px;
+    background: #ebe7de; gap: 12px;
+  }
+  .btn {
+    padding: 14px 28px; border-radius: 14px; border: none; font-size: 24px;
+    font-weight: 800; cursor: pointer;
+  }
+  .btn.prev { background: #fff; color: #3e4c59; border: 3px solid #c9c2b4; }
+  .btn.next { background: #3e4c59; color: #fff; }
+  .btn:disabled { opacity: .35; cursor: default; }
+  h1 { font-size: 44px; margin: 0 0 14px; }
+  h2 { font-size: 36px; margin: 0 0 18px; color: #2f6f73; }
+  p, li { font-size: 28px; line-height: 1.65; }
+  .big { font-size: 34px; font-weight: 800; line-height: 1.6; }
+  .box { background: #fff; border-radius: 20px; padding: 24px 28px; box-shadow: 0 4px 0 #e2ddd2; margin-bottom: 18px; }
+  .task { display: flex; align-items: center; gap: 16px; font-size: 28px; padding: 10px 0; }
+  .task .n {
+    width: 46px; height: 46px; border-radius: 50%; background: #2f6f73; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none;
+  }
+  .q { font-size: 28px; font-weight: 700; margin: 6px 0 12px; }
+  textarea, input[type=text], input[type=date] {
+    width: 100%; font-size: 26px; padding: 12px 16px; border-radius: 12px;
+    border: 3px solid #c9c2b4; font-family: inherit; background: #fffdf8;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  textarea:focus, input:focus { outline: none; border-color: #2f6f73; }
+  .scale { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .scale button, .pick button {
+    min-width: 72px; padding: 14px 18px; border-radius: 14px; border: 3px solid #c9c2b4;
+    background: #fff; font-size: 26px; font-weight: 800; cursor: pointer; color: #3e4c59;
+  }
+  .scale button.on, .pick button.on { background: #2f6f73; border-color: #2f6f73; color: #fff; }
+  .hint { font-size: 20px; color: #7b8794; margin-bottom: 18px; }
+  .pick { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .story { font-size: 38px; font-weight: 700; line-height: 1.7; min-height: 220px; display: flex; align-items: center; }
+  .pager { font-size: 22px; color: #7b8794; margin-top: 10px; }
+  .quote {
+    font-size: 40px; font-weight: 900; line-height: 1.6; text-align: center;
+    padding: 30px; background: #fff6e0; border-radius: 20px; border: 4px solid #e0b44c; margin-bottom: 22px;
+  }
+  /* games */
+  .gtop { display: flex; justify-content: space-between; font-size: 22px; color: #52606d; margin-bottom: 10px; }
+  .stars { font-size: 26px; color: #d99a1e; letter-spacing: 2px; }
+  .label { font-size: 22px; color: #7b8794; font-weight: 700; margin-bottom: 6px; }
+  .main { font-size: 38px; font-weight: 800; line-height: 1.45; margin: 6px 0 22px; }
+  .situation { font-size: 30px; line-height: 1.6; margin-bottom: 12px; }
+  .thought {
+    display: inline-block; background: #fff6e0; border: 3px dashed #e0b44c; border-radius: 18px;
+    padding: 10px 20px; font-size: 34px; font-weight: 800; margin-bottom: 22px;
+  }
+  .choices { display: flex; gap: 16px; flex-wrap: wrap; }
+  .choice {
+    flex: 1; min-width: 220px; padding: 20px; border-radius: 16px; border: none;
+    font-size: 30px; font-weight: 800; cursor: pointer; color: #fff;
+  }
+  .choice:disabled { opacity: .45; cursor: default; }
+  .c-a { background: #2f6f73; } .c-b { background: #b5523b; }
+  .feedback { display: none; margin-top: 20px; border-radius: 16px; padding: 18px 22px; font-size: 26px; line-height: 1.6; }
+  .feedback.ok { display: block; background: #e5f3ec; border-left: 8px solid #2e8b57; }
+  .feedback.no { display: block; background: #fdeee9; border-left: 8px solid #b5523b; }
+  .feedback strong { font-size: 30px; display: block; }
+  .ask { margin-top: 10px; padding-top: 10px; border-top: 2px dashed #c9c2b4; font-weight: 700; color: #3e4c59; }
+  .gnext { margin-top: 16px; text-align: right; }
+  .gnext button { display: none; padding: 12px 26px; border-radius: 12px; border: none; background: #2f6f73; color: #fff; font-size: 24px; font-weight: 800; cursor: pointer; }
+  .done { text-align: center; }
+  .done .emoji { font-size: 80px; }
+  .status { font-size: 26px; margin-top: 16px; font-weight: 700; }
+  .backup { display: none; margin-top: 16px; font-size: 18px; white-space: pre-wrap; background: #fff; padding: 14px; border-radius: 12px; text-align: left; }
+  .agree-row { margin-bottom: 18px; }
+  .warn { color: #b5523b; font-size: 24px; font-weight: 700; margin-top: 12px; min-height: 30px; }
+  .agree-row .q { margin-bottom: 8px; }
+  #printArea { display: none; }
+  .btn.print { background: #fff; color: #2f6f73; border: 3px solid #2f6f73; margin-top: 14px; display: none; }
+  @media print {
+    header, main, footer { display: none !important; }
+    body { background: #fff; display: block; }
+    #printArea { display: block; padding: 0 10mm; color: #000; }
+    #printArea h1 { font-size: 20pt; margin: 0 0 4pt; }
+    #printArea .meta { font-size: 11pt; margin-bottom: 10pt; }
+    #printArea h3 { font-size: 13pt; margin: 12pt 0 4pt; border-bottom: 1px solid #000; }
+    #printArea table { width: 100%; border-collapse: collapse; font-size: 11pt; }
+    #printArea td { border: 1px solid #555; padding: 4pt 6pt; vertical-align: top; }
+    #printArea td.k { width: 34%; background: #f0f0f0; }
+    #printArea .sign { display: flex; gap: 16pt; margin-top: 18pt; font-size: 12pt; }
+    #printArea .sign div { flex: 1; border-bottom: 1px solid #000; padding-bottom: 18pt; }
+  }
+  .thermo { display: flex; gap: 24px; align-items: stretch; flex-wrap: wrap; }
+  .levels { display: flex; flex-direction: column; gap: 8px; min-width: 260px; }
+  .lv { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-radius: 14px;
+        border: 4px solid transparent; cursor: pointer; font-size: 26px; font-weight: 800; color: #1f2933; background: #fff; }
+  .lv .num { width: 52px; height: 52px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; flex: none; }
+  .lv.on { border-color: #1f2933; }
+  .lvinfo { flex: 1; min-width: 300px; background: #fff; border-radius: 20px; padding: 22px 26px; box-shadow: 0 4px 0 #e2ddd2; }
+  .lvinfo h3 { font-size: 34px; margin: 0 0 10px; }
+  .lvinfo p { margin: 6px 0; font-size: 26px; }
+  .plan-row { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; }
+  .plan-row .num { width: 52px; height: 52px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; flex: none; }
+  .plan-row .pick { flex: 1; margin-bottom: 0; }
+  .pick button { font-size: 22px; }
+  .detective { background: #1f3b4d; color: #fff; border-radius: 20px; padding: 24px 28px; margin-bottom: 18px; }
+  .detective h3 { font-size: 34px; margin: 0 0 12px; }
+  .detective ol { margin: 0; padding-left: 40px; }
+  .detective li { font-size: 30px; font-weight: 700; margin: 6px 0; }
+  .comic { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { background: #fff; border: 4px solid #1f2933; border-radius: 16px; padding: 16px; }
+  .panel .pt { font-size: 22px; font-weight: 800; color: #2f6f73; margin-bottom: 8px; }
+  .panel textarea { min-height: 110px; font-size: 24px; }
+  .example { background: #fff6e0; border-radius: 14px; padding: 14px 18px; font-size: 24px; line-height: 1.6; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">第 3 週｜他是故意的嗎？</div>
+  <div class="steps" id="dots"></div>
+</header>
+<main id="main"></main>
+<div id="printArea"></div>
+<footer>
+  <button class="btn prev" id="prev">← 上一步</button>
+  <button class="btn next" id="next">下一步 →</button>
+</footer>
+
+<script>
+/* ========= 老師設定區（只需改這裡） ========= */
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxshWs9U9rcQe69dYv2mOSRWBkRV1pmFBCubu95pyxu8q2D-c6cvUJDAQdeX_1pSQss3Q/exec";
+const TOKEN = "beep104";
+const WEEK = 3;
+/* ========================================== */
+
+const A = {}; // 所有回答
+(function () { const d = new Date(); A.date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
+
+const story = [
+  "有時候，同學做的事會讓我不舒服。例如撞到我、笑了一下、沒有回應我。",
+  "這時候，我心裡常常第一個想到的是：「他是故意的！」「他在針對我！」",
+  "可是，同一件事可能有很多原因。他可能是不小心、沒看到、在想別的事，或是在笑別的東西。",
+  "如果我只相信第一個想法，就可能誤會別人。被誤會的同學會覺得很冤枉，也會不想跟我做朋友。",
+  "我可以像偵探一樣，先找線索，再下判斷。",
+  "如果找了線索，發現他真的是故意的，我也不用自己動手。我可以用冷靜方法，再請老師幫忙處理。",
+  "先想一想「他是故意的嗎？」，我就比較不會生氣，也比較不會做出讓自己後悔的事。"
+];
+
+const games = {
+  g1: {
+    name: "遊戲一", intro: "偵探找線索：比較可能是…", a: "🔍 不是故意的", b: "⚠ 可能是故意的",
+    ask: "想一想：你是根據哪一個線索判斷的？",
+    items: [
+      { sit: "下課時走廊很擠，同學撞到你，馬上說「對不起」。", thought: "線索：很擠、馬上道歉", ans: "a", why: "不是故意的。很擠的地方很容易撞到人，而且他馬上道歉了。" },
+      { sit: "同學笑著叫你「笨蛋」，還叫旁邊的人一起笑。", thought: "線索：叫你笨蛋、找人一起笑", ans: "b", why: "這可能是故意的。不要動手，也不要罵回去。先用冷靜方法，再告訴老師。" },
+      { sit: "你回到座位，發現同學坐在你的位子上。他看到你回來，就馬上起來。", thought: "線索：看到你就起來", ans: "a", why: "不是故意的。他可能只是暫時坐一下，不知道你要回來。" },
+      { sit: "打球時球打到你，對方馬上跑過來問：「你還好嗎？」", thought: "線索：跑過來關心你", ans: "a", why: "不是故意的。會跑過來關心，表示他不是想傷害你。" },
+      { sit: "同學連續三天把你的鉛筆盒藏起來，每次都在旁邊偷笑。", thought: "線索：連續三天、偷笑", ans: "b", why: "這可能是故意的。一直重複發生，就要請老師幫忙，不要自己處理。" },
+      { sit: "你跟同學說話，他沒有回應。你發現他戴著耳機。", thought: "線索：戴著耳機", ans: "a", why: "不是故意的。他可能根本沒聽到。可以等他拿下耳機再說。" },
+      { sit: "分組時，同學說「我們這組人滿了」。那一組真的已經有四個人。", thought: "線索：真的有四個人了", ans: "a", why: "不是故意的。人數真的滿了，不是不讓你加入。可以問其他組，或請老師安排。" },
+      { sit: "同學撞到你之後，轉頭對你說：「活該！」", thought: "線索：說「活該」", ans: "b", why: "這可能是故意的。很生氣是正常的，但動手會讓你也變成犯錯的人。先離開，再找老師。" }
+    ]
+  },
+  g2: {
+    name: "遊戲二", intro: "如果他真的是故意的，這樣做…", a: "✓ 好做法", b: "✗ 會更糟",
+    ask: "想一想：這個做法之後，事情會變得怎樣？",
+    items: [
+      { main: "打回去，讓他知道我不好惹", ans: "b", why: "會更糟。動手之後，你也要負責，老師處理時你就變成犯錯的人了。" },
+      { main: "告訴老師發生了什麼事", ans: "a", why: "好做法！讓大人處理，不代表你輸了，而是聰明的選擇。" },
+      { main: "冷靜地說：「請你停止。」", ans: "a", why: "好做法！清楚、冷靜地說出來，對方比較會停下來。" },
+      { main: "罵他更難聽的話", ans: "b", why: "會更糟。互罵只會讓兩個人越來越生氣。" },
+      { main: "先離開現場", ans: "a", why: "好做法！離開可以讓溫度降下來，避免衝突變大。" },
+      { main: "找其他同學一起去報復他", ans: "b", why: "會更糟。這樣事情會變大，更多人會被處罰。" },
+      { main: "用我的冷靜計畫讓自己降溫", ans: "a", why: "好做法！先降溫，才能想出好方法。" },
+      { main: "在網路上或群組裡罵他", ans: "b", why: "會更糟。網路上的話會被很多人看到，也可能要負法律責任。" }
+    ]
+  }
+};
+
+function multi(key, opts) {
+  const sel = A[key] || [];
+  return '<div class="pick multi" data-key="' + key + '">' + opts.map(o =>
+    '<button data-v="' + o + '"' + (sel.includes(o) ? ' class="on"' : '') + '>' + o + '</button>').join("") + '</div>';
+}
+const gs = { g1: { i: 0, score: 0, miss: [] }, g2: { i: 0, score: 0, miss: [] } };
+let storyPage = 0;
+
+function scale(key, min, max, lowText, highText) {
+  let h = '<div class="scale" data-key="' + key + '">';
+  for (let v = min; v <= max; v++) h += '<button data-v="' + v + '"' + (A[key] == v ? ' class="on"' : '') + '>' + v + '</button>';
+  return h + '</div><div class="hint">' + min + ' = ' + lowText + '　' + max + ' = ' + highText + '</div>';
+}
+function pick(key, opts) {
+  return '<div class="pick" data-key="' + key + '">' + opts.map(o =>
+    '<button data-v="' + o + '"' + (A[key] === o ? ' class="on"' : '') + '>' + o + '</button>').join("") + '</div>';
+}
+function text(key, ph, area) {
+  const v = (A[key] || "").replace(/"/g, "&quot;");
+  return area
+    ? '<textarea data-key="' + key + '" placeholder="' + ph + '">' + (A[key] || "") + '</textarea>'
+    : '<input type="text" data-key="' + key + '" placeholder="' + ph + '" value="' + v + '">';
+}
+
+const steps = [
+  { render: () =>
+    '<h1>歡迎來到社會技巧任務！</h1><div class="box">' +
+    '<div class="q">請輸入你的名字或暱稱</div>' + text("name", "例如：小宇") +
+    '<div class="q" style="margin-top:20px">今天的日期</div>' +
+    '<input type="date" data-key="date" value="' + (A.date || "") + '">' +
+    '<div class="warn" id="warn"></div></div>',
+    next: () => {
+      if (!(A.name || "").trim()) { document.getElementById("warn").textContent = "請先輸入名字或暱稱喔！"; return "stay"; }
+      return true;
+    } },
+
+  { render: () =>
+    '<h1>第 3 週｜他是故意的嗎？</h1><div class="box"><h2>今天的任務</h2>' +
+    ["回顧上週的冷靜計畫", "故事時間：他是故意的嗎？", "學會偵探三問", "遊戲一：偵探找線索",
+     "練習：想出其他可能", "遊戲二：真的故意時，怎麼做？", "畫出我的四格漫畫", "完成今天的紀錄"]
+      .map((t, i) => '<div class="task"><div class="n">' + (i + 1) + '</div>' + t + '</div>').join("") + '</div>' },
+
+  { render: () =>
+    '<h2>回顧：上週的冷靜計畫</h2><div class="box">' +
+    '<div class="q">① 這一週，你有用到自己的冷靜計畫嗎？</div>' + pick("plan_used", ["有用到", "有想到但沒用", "沒有需要用到"]) +
+    '<div class="q">② 用了哪個方法？效果怎麼樣？</div>' + text("plan_effect", "沒用到可以跳過") +
+    '<div class="q" style="margin-top:18px">③ 現在你會給新班級幾分？</div>' + scale("class_score", 1, 5, "很不喜歡", "很喜歡") +
+    '<div class="q">④ 這一週，有沒有讓你覺得「他是針對我」的事？發生了什麼？</div>' + text("target_event", "沒有的話可以寫「沒有」", true) + '</div>' },
+
+  { render: () =>
+    '<h2>故事：他是故意的嗎？</h2><div class="box"><div class="story">' + story[storyPage] + '</div>' +
+    '<div class="pager">第 ' + (storyPage + 1) + ' / ' + story.length + ' 段　（按「下一步」繼續讀）</div></div>',
+    next: () => { if (storyPage < story.length - 1) { storyPage++; return false; } return true; },
+    prev: () => { if (storyPage > 0) { storyPage--; return false; } return true; } },
+
+  { render: () =>
+    '<h2>偵探三問</h2><div class="detective"><h3>🔍 覺得被針對時，先問自己：</h3><ol>' +
+    '<li>他平常對我怎麼樣？</li><li>他事後有沒有道歉，或看起來不在意？</li><li>還有沒有別的可能？</li></ol></div>' +
+    '<div class="box"><div class="q">試試看：上課時，你聽到後面的同學在笑。</div>' +
+    '<div class="example">用偵探三問想一想：<br>① 他平常對我怎樣？→ 平常沒有欺負我。<br>② 他有在看我嗎？→ 他在看手機。<br>③ 還有別的可能嗎？→ 他可能在笑手機裡的東西。<br><b>結論：可能不是在笑我。</b></div>' +
+    '<div class="q" style="margin-top:18px">你覺得偵探三問有用嗎？</div>' + pick("q3_useful", ["很有用", "有一點用", "還不確定"]) + '</div>' },
+
+  { render: () => gameView("g1"), game: "g1" },
+
+  { render: () =>
+    '<h2>練習：想出其他可能</h2><p style="margin-top:0">每個情境，至少想出兩種「不是針對我」的可能。</p><div class="box">' +
+    '<div class="q">情境一：你經過同學旁邊時，他們突然大笑。</div>' +
+    text("alt1a", "可能一：") + '<div style="height:10px"></div>' + text("alt1b", "可能二：") +
+    '<div class="q" style="margin-top:22px">情境二：你跟同學打招呼，他沒看你就走掉了。</div>' +
+    text("alt2a", "可能一：") + '<div style="height:10px"></div>' + text("alt2b", "可能二：") + '</div>' },
+
+  { render: () => gameView("g2"), game: "g2" },
+
+  { render: () =>
+    '<h2>我的四格漫畫</h2><p style="margin-top:0">選一件這週真的發生的事（或第 3 步寫的事），一格一格寫下來。</p><div class="comic">' +
+    '<div class="panel"><div class="pt">① 發生了什麼事？</div>' + text("c1", "例如：同學在走廊撞到我", true) + '</div>' +
+    '<div class="panel"><div class="pt">② 我心裡想…</div>' + text("c2", "例如：他是故意的！", true) + '</div>' +
+    '<div class="panel"><div class="pt">③ 他心裡可能在想…</div>' + text("c3", "例如：我要趕快去上廁所", true) + '</div>' +
+    '<div class="panel"><div class="pt">④ 下次我可以…</div>' + text("c4", "例如：先用偵探三問想一想", true) + '</div></div>' },
+
+  { render: () =>
+    '<h2>今天的紀錄</h2><div class="box">' +
+    '<div class="q">① 這一週，我生氣時最高到幾度？</div>' + scale("temp_max", 1, 5, "很平靜", "快爆炸了") +
+    '<div class="q">② 我能做到「生氣時不動手」</div>' + scale("self_hands", 1, 5, "還做不到", "完全做得到") +
+    '<div class="q">③ 我能做到「和同學玩時拿捏分寸」</div>' + scale("self_play", 1, 5, "還做不到", "完全做得到") +
+    '<div class="q">④ 我能做到「先想一想，同學是不是故意的」</div>' + scale("self_think", 1, 5, "還做不到", "完全做得到") +
+    '<div class="q">⑤ 今天學到最重要的一件事</div>' + text("learned", "在這裡打字…", true) + '</div>' },
+
+  { render: () =>
+    '<div class="done box"><div class="emoji">🏆</div><h1>今天的任務完成了！</h1>' +
+    '<p>遊戲一：' + gs.g1.score + ' / 8　遊戲二：' + gs.g2.score + ' / 8</p>' +
+    '<button class="btn next" id="save">把今天的紀錄存起來</button><br>' +
+    '<button class="btn print" id="print">🖨 列印今天的紀錄</button>' +
+    '<div class="status" id="status"></div>' +
+    '<div class="backup" id="backup"></div></div>' }
+];
+
+function gameView(id) {
+  const g = games[id], s = gs[id], total = g.items.length;
+  if (s.i >= total) {
+    return '<div class="box done"><div class="emoji">🎉</div><h2>' + g.name + '完成！</h2>' +
+      '<p class="big">答對 ' + s.score + ' / ' + total + ' 題</p><p>按「下一步」繼續。</p></div>';
+  }
+  const it = g.items[s.i];
+  const stars = "★".repeat(s.score) + "☆".repeat(total - s.score);
+  let body = '<div class="label">' + g.intro + '</div>';
+  body += it.sit
+    ? '<div class="situation">' + it.sit + '</div><div class="label">我心裡想：</div><div class="thought">' + it.thought + '</div>'
+    : '<div class="main">' + it.main + '</div>';
+  return '<h2>' + g.name + '</h2><div class="gtop"><span>第 ' + (s.i + 1) + ' / ' + total + ' 題</span><span class="stars">' + stars + '</span></div>' +
+    '<div class="box">' + body + '<div class="choices">' +
+    '<button class="choice c-a" data-v="a">' + g.a + '</button><button class="choice c-b" data-v="b">' + g.b + '</button></div>' +
+    '<div class="feedback"></div><div class="gnext"><button>下一題 →</button></div></div>';
+}
+
+let cur = 0;
+const main = document.getElementById("main");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+
+function draw() {
+  const st = steps[cur];
+  main.innerHTML = st.render();
+  main.scrollTop = 0;
+  document.getElementById("dots").innerHTML = steps.map((_, i) =>
+    '<div class="dot ' + (i < cur ? "done" : i === cur ? "now" : "") + '"></div>').join("");
+  prevBtn.disabled = cur === 0 && storyPage === 0;
+  nextBtn.style.visibility = cur === steps.length - 1 ? "hidden" : "visible";
+  if (st.game) {
+    const s = gs[st.game];
+    nextBtn.disabled = s.i < games[st.game].items.length;
+    bindGame(st.game);
+  } else nextBtn.disabled = false;
+  bindInputs();
+  if (st.bind) st.bind();
+  if (cur === steps.length - 1) { document.getElementById("save").onclick = save; document.getElementById("print").onclick = printRecord; }
+}
+
+function bindGame(id) {
+  const g = games[id], s = gs[id];
+  if (s.i >= g.items.length) return;
+  const it = g.items[s.i];
+  main.querySelectorAll(".choice").forEach(btn => {
+    btn.onclick = () => {
+      const right = btn.dataset.v === it.ans;
+      if (right) s.score++; else s.miss.push(s.i + 1);
+      main.querySelectorAll(".choice").forEach(b => b.disabled = true);
+      const fb = main.querySelector(".feedback");
+      fb.className = "feedback " + (right ? "ok" : "no");
+      fb.innerHTML = '<strong>' + (right ? "✓ 答對了！" : "再想一想～") + '</strong>' + it.why + '<div class="ask">' + g.ask + '</div>';
+      main.querySelector(".stars").textContent = "★".repeat(s.score) + "☆".repeat(g.items.length - s.score);
+      const nb = main.querySelector(".gnext button");
+      nb.textContent = s.i + 1 >= g.items.length ? "看結果 →" : "下一題 →";
+      nb.style.display = "inline-block";
+      nb.onclick = () => { s.i++; draw(); };
+    };
+  });
+}
+
+function bindInputs() {
+  main.querySelectorAll(".pick.multi").forEach(group => {
+    group.querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        const k = group.dataset.key, sel = A[k] || (A[k] = []), v = b.dataset.v;
+        const i = sel.indexOf(v);
+        if (i >= 0) sel.splice(i, 1); else sel.push(v);
+        b.classList.toggle("on");
+      };
+    });
+  });
+  main.querySelectorAll(".scale, .pick:not(.multi)").forEach(group => {
+    group.querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        A[group.dataset.key] = b.dataset.v;
+        group.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+      };
+    });
+  });
+  main.querySelectorAll("textarea, input[type=text], input[type=date]").forEach(el => {
+    el.oninput = el.onchange = () => { A[el.dataset.key] = el.value; };
+  });
+}
+
+nextBtn.onclick = () => {
+  const st = steps[cur];
+  if (st.next) { const r = st.next(); if (r === "stay") return; if (!r) { draw(); return; } }
+  if (cur < steps.length - 1) { cur++; draw(); }
+};
+prevBtn.onclick = () => {
+  const st = steps[cur];
+  if (st.prev && !st.prev()) { draw(); return; }
+  if (cur > 0) { cur--; if (steps[cur].prev) storyPage = story.length - 1; draw(); }
+};
+
+function sections() {
+  return [
+    { title: "我的四格漫畫", rows: [
+      ["① 發生了什麼事", A.c1], ["② 我心裡想", A.c2], ["③ 他心裡可能在想", A.c3], ["④ 下次我可以", A.c4] ] },
+    { title: "想出其他可能", rows: [
+      ["同學突然大笑", [A.alt1a, A.alt1b].filter(Boolean).join("；")],
+      ["打招呼沒回應", [A.alt2a, A.alt2b].filter(Boolean).join("；")] ] },
+    { title: "今天的自我評量（1～5）", rows: [
+      ["這週生氣最高到幾度", A.temp_max], ["生氣時不動手", A.self_hands],
+      ["和同學玩時拿捏分寸", A.self_play], ["先想一想同學是不是故意的", A.self_think] ] },
+    { title: "今天的學習", rows: [
+      ["上週冷靜計畫用到了嗎", (A.plan_used || "") + (A.plan_effect ? "：" + A.plan_effect : "")],
+      ["給新班級的分數", A.class_score], ["這週覺得被針對的事", A.target_event],
+      ["偵探三問有用嗎", A.q3_useful],
+      ["遊戲一／遊戲二得分", gs.g1.score + " / 8　　" + gs.g2.score + " / 8"],
+      ["今天學到最重要的一件事", A.learned] ] }
+  ].map(sec => ({ title: sec.title, rows: sec.rows.map(r => [r[0], String(r[1] || "")]) }));
+}
+
+function buildRecord() {
+  const weekly = [
+    "上週冷靜計畫：" + (A.plan_used || "") + "／" + (A.plan_effect || ""),
+    "這週覺得被針對的事：" + (A.target_event || ""),
+    "偵探三問有用嗎：" + (A.q3_useful || ""),
+    "其他可能-大笑：" + [A.alt1a, A.alt1b].filter(Boolean).join("；"),
+    "其他可能-沒回應：" + [A.alt2a, A.alt2b].filter(Boolean).join("；"),
+    "漫畫：" + [A.c1, A.c2, A.c3].map(v => v || "").join(" → "),
+    "遊戲一答錯題號：" + (gs.g1.miss.join("、") || "無"),
+    "遊戲二答錯題號：" + (gs.g2.miss.join("、") || "無")
+  ].join("\n");
+  return {
+    token: TOKEN, name: (A.name || "").trim(), date: A.date || "", week: WEEK,
+    title: "第 " + WEEK + " 週｜他是故意的嗎？",
+    sections: sections(),
+    temp_max: A.temp_max || "", self_hands: A.self_hands || "",
+    self_play: A.self_play || "", self_think: A.self_think || "",
+    class_feeling: A.class_score || "",
+    game1: gs.g1.score, game2: gs.g2.score,
+    goal: "下次我可以：" + (A.c4 || ""),
+    learned: A.learned || "",
+    week_answers: weekly
+  };
+}
+
+function save() {
+  const rec = buildRecord();
+  const status = document.getElementById("status");
+  const backup = document.getElementById("backup");
+  const btn = document.getElementById("save");
+  btn.disabled = true;
+  status.textContent = "儲存中…";
+  if (!SCRIPT_URL.startsWith("https://")) {
+    status.textContent = "尚未設定試算表網址。以下是今天的紀錄，請老師複製保存：";
+    backup.style.display = "block";
+    backup.textContent = JSON.stringify(rec, null, 2);
+    btn.disabled = false;
+    document.getElementById("print").style.display = "inline-block";
+    return;
+  }
+  fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(rec) })
+    .then(() => { status.textContent = "✓ 已經送出！下週見！（老師：紀錄會存進試算表，並在雲端硬碟產生一份可列印的紀錄單）"; document.getElementById("print").style.display = "inline-block"; })
+    .catch(() => {
+      status.textContent = "儲存失敗，請老師複製下面的紀錄：";
+      backup.style.display = "block";
+      backup.textContent = JSON.stringify(rec, null, 2);
+      btn.disabled = false;
+      document.getElementById("print").style.display = "inline-block";
+    });
+}
+
+function esc(v) { return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\n/g, "<br>"); }
+function row(k, v) { return '<tr><td class="k">' + k + '</td><td>' + esc(v) + '</td></tr>'; }
+function printRecord() {
+  document.getElementById("printArea").innerHTML =
+    '<h1>第 ' + WEEK + ' 週｜他是故意的嗎？　學習紀錄</h1>' +
+    '<div class="meta">姓名／暱稱：' + esc(A.name) + '　上課日期：' + esc(A.date) + '</div>' +
+    sections().map(sec => '<h3>' + sec.title + '</h3><table>' + sec.rows.map(r => row(r[0], r[1])).join("") + '</table>').join("") +
+    '<div class="sign"><div>學生簽名：</div><div>家長簽名：</div><div>老師簽名：</div></div>';
+  window.print();
+}
+
+draw();
+</script>
+</body>
+</html>
