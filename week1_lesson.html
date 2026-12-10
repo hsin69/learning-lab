@@ -174,6 +174,8 @@ const games = {
     ]
   }
 };
+const PACT3 = ["每天跟一位同學打招呼", "想加入同學時，先問「我可以一起嗎？」", "上課時把老師交代的作業寫完",
+  "有問題時，下課找老師說", "同學幫我時，說「謝謝」", "交到一個新朋友"];
 const CALM = ["捏橡皮擦或握拳 10 秒再放開", "慢慢數到 10", "深呼吸 5 次", "先轉頭不看那個人", "下課再找大人說"];
 function multi(key, opts) {
   const sel = A[key] || [];
@@ -248,7 +250,11 @@ const steps = [
     '<div class="hint">從冷靜方法選單選 1～2 個（可以再自己修改文字），選好後和老師實際練習一次。</div>' +
     multi("calm", CALM) + text("pact1", "點上面的方法，或自己打字…") +
     '<div class="q" style="margin-top:16px">約定二：和同學玩的時候，我會…</div>' + text("pact2", "例如：先問再碰、同學說停就停…") +
-    '<div class="q" style="margin-top:16px">約定三：（由我自己決定）</div>' + text("pact3", "我想做到的事…") +
+    '<div class="q" style="margin-top:16px">約定三：在新班級，我想做到的一件事</div>' +
+    '<div class="hint">想不到的話，可以從下面選一個，選了之後也可以自己改。</div>' +
+    '<div class="pick fill" data-target="pact3">' + PACT3.map(o =>
+      '<button data-v="' + o + '"' + (A.pact3 === o ? ' class="on"' : '') + '>' + o + '</button>').join("") + '</div>' +
+    text("pact3", "點上面的選項，或自己打字…") +
     '<div class="q" style="margin-top:16px">做到約定，我可以得到：</div>' + text("pact_reward", "和老師、家長討論後填寫") +
     '<div class="q" style="margin-top:16px">沒做到約定，會發生：</div>' + text("pact_result", "和老師、家長討論後填寫") + '</div>' },
 
@@ -344,7 +350,19 @@ function bindInputs() {
       };
     });
   });
-  main.querySelectorAll(".scale, .pick:not(.multi)").forEach(group => {
+  main.querySelectorAll(".pick.fill").forEach(group => {
+    group.querySelectorAll("button").forEach(b => {
+      b.onclick = () => {
+        const k = group.dataset.target;
+        A[k] = b.dataset.v;
+        group.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+        b.classList.add("on");
+        const inp = main.querySelector('[data-key="' + k + '"]');
+        if (inp) inp.value = A[k];
+      };
+    });
+  });
+  main.querySelectorAll(".scale, .pick:not(.multi):not(.fill)").forEach(group => {
     group.querySelectorAll("button").forEach(b => {
       b.onclick = () => {
         A[group.dataset.key] = b.dataset.v;
@@ -373,7 +391,7 @@ function sections() {
   return [
     { title: "我們的新班級約定", rows: [
       ["約定一：生氣時我不動手，我會", A.pact1], ["約定二：和同學玩時我會", A.pact2],
-      ["約定三：我自己決定", A.pact3], ["做到約定，我可以得到", A.pact_reward],
+      ["約定三：在新班級我想做到的事", A.pact3], ["做到約定，我可以得到", A.pact_reward],
       ["沒做到約定，會發生", A.pact_result] ] },
     { title: "今天的自我評量（1～5）", rows: [
       ["這週生氣最高到幾度", A.temp_max], ["生氣時不動手", A.self_hands],
