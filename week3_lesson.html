@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第 3 週｜他是故意的嗎？</title>
+<title>第 3 週｜情緒溫度計</title>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
@@ -122,21 +122,12 @@
   .plan-row .num { width: 52px; height: 52px; border-radius: 50%; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; flex: none; }
   .plan-row .pick { flex: 1; margin-bottom: 0; }
   .pick button { font-size: 22px; }
-  .detective { background: #1f3b4d; color: #fff; border-radius: 20px; padding: 24px 28px; margin-bottom: 18px; }
-  .detective h3 { font-size: 34px; margin: 0 0 12px; }
-  .detective ol { margin: 0; padding-left: 40px; }
-  .detective li { font-size: 30px; font-weight: 700; margin: 6px 0; }
-  .comic { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .panel { background: #fff; border: 4px solid #1f2933; border-radius: 16px; padding: 16px; }
-  .panel .pt { font-size: 22px; font-weight: 800; color: #2f6f73; margin-bottom: 8px; }
-  .panel textarea { min-height: 110px; font-size: 24px; }
-  .example { background: #fff6e0; border-radius: 14px; padding: 14px 18px; font-size: 24px; line-height: 1.6; margin-top: 12px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="title">第 3 週｜他是故意的嗎？</div>
+  <div class="title">第 3 週｜情緒溫度計</div>
   <div class="steps" id="dots"></div>
 </header>
 <main id="main"></main>
@@ -148,8 +139,8 @@
 
 <script>
 /* ========= 老師設定區（只需改這裡） ========= */
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxshWs9U9rcQe69dYv2mOSRWBkRV1pmFBCubu95pyxu8q2D-c6cvUJDAQdeX_1pSQss3Q/exec";
-const TOKEN = "beep104";
+const SCRIPT_URL = "請貼上 Apps Script 網頁應用程式網址";
+const TOKEN = "請改成與 Apps Script 相同的通關密語";
 const WEEK = 3;
 /* ========================================== */
 
@@ -157,42 +148,53 @@ const A = {}; // 所有回答
 (function () { const d = new Date(); A.date = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); })();
 
 const story = [
-  "有時候，同學做的事會讓我不舒服。例如撞到我、笑了一下、沒有回應我。",
-  "這時候，我心裡常常第一個想到的是：「他是故意的！」「他在針對我！」",
-  "可是，同一件事可能有很多原因。他可能是不小心、沒看到、在想別的事，或是在笑別的東西。",
-  "如果我只相信第一個想法，就可能誤會別人。被誤會的同學會覺得很冤枉，也會不想跟我做朋友。",
-  "我可以像偵探一樣，先找線索，再下判斷。",
-  "如果找了線索，發現他真的是故意的，我也不用自己動手。我可以用冷靜方法，再請老師幫忙處理。",
-  "先想一想「他是故意的嗎？」，我就比較不會生氣，也比較不會做出讓自己後悔的事。"
+  "每個人都會生氣。生氣是一種正常的感覺，不是壞事。",
+  "生氣就像溫度，會慢慢升高。一開始只是有點不爽，如果不處理，就可能越來越熱，最後像要爆炸一樣。",
+  "生氣的時候，身體會給我訊號。例如心跳變快、臉變熱、手握成拳頭。這些訊號在提醒我：溫度在上升了。",
+  "溫度低的時候，我還能好好想事情，比較容易讓自己冷靜。溫度到最高的時候，腦袋就像當機，很難想清楚。",
+  "所以，越早發現自己在生氣，就越容易降溫。我可以在溫度還不高的時候，就使用我的冷靜方法。",
+  "生氣可以，但動手不行。動手會讓別人受傷，也會讓事情變得更糟。",
+  "今天，我要做一個屬於我自己的情緒溫度計和冷靜計畫。"
 ];
+
+const LEVELS = [
+  { n: 5, name: "快爆炸了", color: "#c0392b", body: "全身發熱發抖、很想打人或摔東西", mind: "腦袋當機，完全聽不進別人的話", todo: "先離開現場，到冷靜據點，什麼決定都先不要做" },
+  { n: 4, name: "很生氣", color: "#e67e22", body: "握拳、咬牙、說話變大聲", mind: "腦中一直想著那件事", todo: "跟老師說「我需要休息一下」，或去冷靜據點" },
+  { n: 3, name: "生氣", color: "#d4a017", body: "臉變熱、心跳變快、肩膀變緊", mind: "覺得很不爽，想回嘴", todo: "用座位上的冷靜方法：深呼吸、數到 10、捏橡皮擦" },
+  { n: 2, name: "有點不爽", color: "#7cb342", body: "皺眉、不想說話", mind: "心裡有點不舒服", todo: "提醒自己「溫度上升了」，先深呼吸" },
+  { n: 1, name: "平靜", color: "#2e8b57", body: "身體放鬆", mind: "可以專心學習、和人好好相處", todo: "保持下去！" }
+];
+const SIGNALS = ["心跳變快", "臉變熱", "手握拳頭", "咬牙", "說話變大聲", "呼吸變快", "肩膀變緊", "想罵人", "想推人或打人", "想離開", "想哭", "腦袋一片空白"];
+const CALM2 = ["深呼吸 5 次", "慢慢數到 10", "捏橡皮擦或握拳再放開", "先轉頭不看那個人", "喝口水", "心裡說「我可以冷靜」", "跟老師說「我需要休息一下」", "去冷靜據點", "下課再找大人說"];
+let lvSel = 3;
 
 const games = {
   g1: {
-    name: "遊戲一", intro: "偵探找線索：比較可能是…", a: "🔍 不是故意的", b: "⚠ 可能是故意的",
-    ask: "想一想：你是根據哪一個線索判斷的？",
+    name: "遊戲一", intro: "這個做法好嗎？", a: "✓ 好方法", b: "✗ 會更糟",
+    ask: "想一想：如果是你，在這個溫度你會用什麼方法？",
     items: [
-      { sit: "下課時走廊很擠，同學撞到你，馬上說「對不起」。", thought: "線索：很擠、馬上道歉", ans: "a", why: "不是故意的。很擠的地方很容易撞到人，而且他馬上道歉了。" },
-      { sit: "同學笑著叫你「笨蛋」，還叫旁邊的人一起笑。", thought: "線索：叫你笨蛋、找人一起笑", ans: "b", why: "這可能是故意的。不要動手，也不要罵回去。先用冷靜方法，再告訴老師。" },
-      { sit: "你回到座位，發現同學坐在你的位子上。他看到你回來，就馬上起來。", thought: "線索：看到你就起來", ans: "a", why: "不是故意的。他可能只是暫時坐一下，不知道你要回來。" },
-      { sit: "打球時球打到你，對方馬上跑過來問：「你還好嗎？」", thought: "線索：跑過來關心你", ans: "a", why: "不是故意的。會跑過來關心，表示他不是想傷害你。" },
-      { sit: "同學連續三天把你的鉛筆盒藏起來，每次都在旁邊偷笑。", thought: "線索：連續三天、偷笑", ans: "b", why: "這可能是故意的。一直重複發生，就要請老師幫忙，不要自己處理。" },
-      { sit: "你跟同學說話，他沒有回應。你發現他戴著耳機。", thought: "線索：戴著耳機", ans: "a", why: "不是故意的。他可能根本沒聽到。可以等他拿下耳機再說。" },
-      { sit: "分組時，同學說「我們這組人滿了」。那一組真的已經有四個人。", thought: "線索：真的有四個人了", ans: "a", why: "不是故意的。人數真的滿了，不是不讓你加入。可以問其他組，或請老師安排。" },
-      { sit: "同學撞到你之後，轉頭對你說：「活該！」", thought: "線索：說「活該」", ans: "b", why: "這可能是故意的。很生氣是正常的，但動手會讓你也變成犯錯的人。先離開，再找老師。" }
+      { sit: "我生氣到 3 度。", thought: "捏橡皮擦，慢慢數到 10", ans: "a", why: "好方法！3 度時用座位上的冷靜方法，同學看不出來，溫度就降下來了。" },
+      { sit: "我生氣到 4 度。", thought: "推同學一把，讓他知道我不爽", ans: "b", why: "會更糟。動手會讓同學受傷，你也要負責。4 度時可以先離開，或找老師。" },
+      { sit: "我生氣到 4 度。", thought: "跟老師說「我需要休息一下」", ans: "a", why: "好方法！知道自己需要暫停，是很厲害的自我控制。" },
+      { sit: "我有點不爽，2 度。", thought: "馬上大聲罵回去", ans: "b", why: "會更糟。罵回去會讓溫度一下子升高。2 度時先深呼吸，比較容易冷靜。" },
+      { sit: "我快爆炸了，5 度。", thought: "先離開現場，去冷靜據點", ans: "a", why: "好方法！5 度時腦袋很難想事情，先離開是最安全的選擇。" },
+      { sit: "我生氣到 3 度。", thought: "一直瞪著那個同學看", ans: "b", why: "會更糟。一直看著他，會讓你越想越氣。可以先轉頭，不看那個人。" },
+      { sit: "我有點不爽，2 度。", thought: "深呼吸 5 次", ans: "a", why: "好方法！越早處理，越容易降溫。" },
+      { sit: "我快爆炸了，5 度。", thought: "跟同學吵到底，一定要贏", ans: "b", why: "會更糟。5 度時吵架，很容易說出或做出讓自己後悔的事。先離開，冷靜後再處理。" }
     ]
   },
   g2: {
-    name: "遊戲二", intro: "如果他真的是故意的，這樣做…", a: "✓ 好做法", b: "✗ 會更糟",
-    ask: "想一想：這個做法之後，事情會變得怎樣？",
+    name: "遊戲二", intro: "心裡這樣想，會讓溫度…", a: "↓ 降溫", b: "↑ 火上加油",
+    ask: "想一想：你生氣的時候，心裡最常出現哪一句？",
     items: [
-      { main: "打回去，讓他知道我不好惹", ans: "b", why: "會更糟。動手之後，你也要負責，老師處理時你就變成犯錯的人了。" },
-      { main: "告訴老師發生了什麼事", ans: "a", why: "好做法！讓大人處理，不代表你輸了，而是聰明的選擇。" },
-      { main: "冷靜地說：「請你停止。」", ans: "a", why: "好做法！清楚、冷靜地說出來，對方比較會停下來。" },
-      { main: "罵他更難聽的話", ans: "b", why: "會更糟。互罵只會讓兩個人越來越生氣。" },
-      { main: "先離開現場", ans: "a", why: "好做法！離開可以讓溫度降下來，避免衝突變大。" },
-      { main: "找其他同學一起去報復他", ans: "b", why: "會更糟。這樣事情會變大，更多人會被處罰。" },
-      { main: "用我的冷靜計畫讓自己降溫", ans: "a", why: "好做法！先降溫，才能想出好方法。" },
-      { main: "在網路上或群組裡罵他", ans: "b", why: "會更糟。網路上的話會被很多人看到，也可能要負法律責任。" }
+      { main: "「他一定是故意的！」", ans: "b", why: "火上加油。這樣想會越來越氣。可以換成：「他可能不是故意的。」" },
+      { main: "「先數到 10 再說。」", ans: "a", why: "降溫！給自己一點時間，溫度就會慢慢下降。" },
+      { main: "「我一定要讓他好看！」", ans: "b", why: "火上加油。這個想法會讓你想動手，最後倒楣的可能是自己。" },
+      { main: "「可能他不是故意的。」", ans: "a", why: "降溫！多想一種可能，就比較不會那麼氣。" },
+      { main: "「下課再找老師說。」", ans: "a", why: "降溫！把問題交給大人，不用自己當場解決。" },
+      { main: "「大家都在看，我不能輸！」", ans: "b", why: "火上加油。真正厲害的人，是能控制自己的人。" },
+      { main: "「深呼吸，我做得到。」", ans: "a", why: "降溫！對自己說鼓勵的話，很有幫助。" },
+      { main: "「反正我是特教生，打了也沒關係。」", ans: "b", why: "火上加油，而且這是誤會。特教身分是需要支持的理由，不是傷害別人的理由。" }
     ]
   }
 };
@@ -221,6 +223,14 @@ function text(key, ph, area) {
     : '<input type="text" data-key="' + key + '" placeholder="' + ph + '" value="' + v + '">';
 }
 
+function lvView() {
+  const L = LEVELS.find(x => x.n === lvSel);
+  return '<div class="thermo"><div class="levels">' +
+    LEVELS.map(x => '<div class="lv' + (x.n === lvSel ? " on" : "") + '" data-lv="' + x.n + '"><div class="num" style="background:' + x.color + '">' + x.n + '</div>' + x.name + '</div>').join("") +
+    '</div><div class="lvinfo" style="border-top:10px solid ' + L.color + '"><h3>' + L.n + ' 度：' + L.name + '</h3>' +
+    '<p><b>身體：</b>' + L.body + '</p><p><b>腦袋：</b>' + L.mind + '</p><p><b>這時候可以：</b>' + L.todo + '</p></div></div>';
+}
+
 const steps = [
   { render: () =>
     '<h1>歡迎來到社會技巧任務！</h1><div class="box">' +
@@ -234,48 +244,51 @@ const steps = [
     } },
 
   { render: () =>
-    '<h1>第 3 週｜他是故意的嗎？</h1><div class="box"><h2>今天的任務</h2>' +
-    ["回顧上週的冷靜計畫", "故事時間：他是故意的嗎？", "學會偵探三問", "遊戲一：偵探找線索",
-     "練習：想出其他可能", "遊戲二：真的故意時，怎麼做？", "畫出我的四格漫畫", "完成今天的紀錄"]
+    '<h1>第 3 週｜情緒溫度計</h1><div class="box"><h2>今天的任務</h2>' +
+    ["回顧上週的上課約定", "故事時間：生氣的溫度", "認識情緒溫度計", "找出我的身體訊號",
+     "遊戲一：這個做法好嗎？", "遊戲二：降溫還是火上加油？", "做出我的冷靜計畫", "演練時間", "完成今天的紀錄"]
       .map((t, i) => '<div class="task"><div class="n">' + (i + 1) + '</div>' + t + '</div>').join("") + '</div>' },
 
   { render: () =>
-    '<h2>回顧：上週的冷靜計畫</h2><div class="box">' +
-    '<div class="q">① 這一週，你有用到自己的冷靜計畫嗎？</div>' + pick("plan_used", ["有用到", "有想到但沒用", "沒有需要用到"]) +
-    '<div class="q">② 用了哪個方法？效果怎麼樣？</div>' + text("plan_effect", "沒用到可以跳過") +
+    '<h2>回顧：上週的上課約定</h2><div class="box">' +
+    '<div class="q">① 這一週，你的上課約定做到了嗎？</div>' + pick("pact_done", ["都做到了", "做到一些", "還沒做到"]) +
+    '<div class="q">② 哪一條約定最難做到？為什麼？</div>' + text("pact_hard", "在這裡打字…") +
     '<div class="q" style="margin-top:18px">③ 現在你會給新班級幾分？</div>' + scale("class_score", 1, 5, "很不喜歡", "很喜歡") +
-    '<div class="q">④ 這一週，有沒有讓你覺得「他是針對我」的事？發生了什麼？</div>' + text("target_event", "沒有的話可以寫「沒有」", true) + '</div>' },
+    '<div class="q">④ 這一週，有沒有讓你生氣的事？發生了什麼？</div>' + text("angry_event", "沒有的話可以寫「沒有」", true) + '</div>' },
 
   { render: () =>
-    '<h2>故事：他是故意的嗎？</h2><div class="box"><div class="story">' + story[storyPage] + '</div>' +
+    '<h2>故事：生氣的溫度</h2><div class="box"><div class="story">' + story[storyPage] + '</div>' +
     '<div class="pager">第 ' + (storyPage + 1) + ' / ' + story.length + ' 段　（按「下一步」繼續讀）</div></div>',
     next: () => { if (storyPage < story.length - 1) { storyPage++; return false; } return true; },
     prev: () => { if (storyPage > 0) { storyPage--; return false; } return true; } },
 
   { render: () =>
-    '<h2>偵探三問</h2><div class="detective"><h3>🔍 覺得被針對時，先問自己：</h3><ol>' +
-    '<li>他平常對我怎麼樣？</li><li>他事後有沒有道歉，或看起來不在意？</li><li>還有沒有別的可能？</li></ol></div>' +
-    '<div class="box"><div class="q">試試看：上課時，你聽到後面的同學在笑。</div>' +
-    '<div class="example">用偵探三問想一想：<br>① 他平常對我怎樣？→ 平常沒有欺負我。<br>② 他有在看我嗎？→ 他在看手機。<br>③ 還有別的可能嗎？→ 他可能在笑手機裡的東西。<br><b>結論：可能不是在笑我。</b></div>' +
-    '<div class="q" style="margin-top:18px">你覺得偵探三問有用嗎？</div>' + pick("q3_useful", ["很有用", "有一點用", "還不確定"]) + '</div>' },
-
-  { render: () => gameView("g1"), game: "g1" },
+    '<h2>認識情緒溫度計</h2><p style="margin-top:0">點每一個溫度，看看那時候的身體和腦袋會怎樣。</p>' + lvView() +
+    '<div class="box" style="margin-top:18px"><div class="q">你覺得自己最常到幾度？</div>' + scale("usual_lv", 1, 5, "平靜", "快爆炸了") + '</div>',
+    bind: () => {
+      main.querySelectorAll(".lv").forEach(el => el.onclick = () => { lvSel = Number(el.dataset.lv); draw(); });
+    } },
 
   { render: () =>
-    '<h2>練習：想出其他可能</h2><p style="margin-top:0">每個情境，至少想出兩種「不是針對我」的可能。</p><div class="box">' +
-    '<div class="q">情境一：你經過同學旁邊時，他們突然大笑。</div>' +
-    text("alt1a", "可能一：") + '<div style="height:10px"></div>' + text("alt1b", "可能二：") +
-    '<div class="q" style="margin-top:22px">情境二：你跟同學打招呼，他沒看你就走掉了。</div>' +
-    text("alt2a", "可能一：") + '<div style="height:10px"></div>' + text("alt2b", "可能二：") + '</div>' },
+    '<h2>找出我的身體訊號</h2><div class="box">' +
+    '<div class="q">① 你生氣的時候，身體或腦袋會出現哪些訊號？（可以選很多個）</div>' + multi("signals", SIGNALS) +
+    '<div class="q">② 這些訊號裡，哪一個最早出現？</div>' + text("first_signal", "例如：臉變熱") +
+    '<p>最早出現的訊號，就是你的<b>「警報器」</b>。警報一響，就是使用冷靜方法的時候！</p></div>' },
 
+  { render: () => gameView("g1"), game: "g1" },
   { render: () => gameView("g2"), game: "g2" },
 
   { render: () =>
-    '<h2>我的四格漫畫</h2><p style="margin-top:0">選一件這週真的發生的事（或第 3 步寫的事），一格一格寫下來。</p><div class="comic">' +
-    '<div class="panel"><div class="pt">① 發生了什麼事？</div>' + text("c1", "例如：同學在走廊撞到我", true) + '</div>' +
-    '<div class="panel"><div class="pt">② 我心裡想…</div>' + text("c2", "例如：他是故意的！", true) + '</div>' +
-    '<div class="panel"><div class="pt">③ 他心裡可能在想…</div>' + text("c3", "例如：我要趕快去上廁所", true) + '</div>' +
-    '<div class="panel"><div class="pt">④ 下次我可以…</div>' + text("c4", "例如：先用偵探三問想一想", true) + '</div></div>' },
+    '<h2>我的冷靜計畫</h2><p style="margin-top:0">每一個溫度，選 1～2 個你會用的方法。</p><div class="box">' +
+    [2, 3, 4, 5].map(n => {
+      const L = LEVELS.find(x => x.n === n);
+      return '<div class="q">' + n + ' 度：' + L.name + '</div><div class="plan-row"><div class="num" style="background:' + L.color + '">' + n + '</div>' + multi("plan" + n, CALM2) + '</div>';
+    }).join("") + '</div>' },
+
+  { render: () =>
+    '<h2>演練時間</h2><p style="margin-top:0">老師說情境，你說出「我現在幾度」，再做出你的冷靜方法。</p><div class="box">' +
+    [["同學叫你「唐兒」。", "prac1"], ["同學對你說「滾回原班」。", "prac2"], ["上課時，後面同學一直用筆戳你的背。", "prac3"]]
+      .map(p => '<div class="agree-row"><div class="q">' + p[0] + '</div>' + pick(p[1], ["我練習了", "下次再練"]) + '</div>').join("") + '</div>' },
 
   { render: () =>
     '<h2>今天的紀錄</h2><div class="box">' +
@@ -392,20 +405,22 @@ prevBtn.onclick = () => {
   if (cur > 0) { cur--; if (steps[cur].prev) storyPage = story.length - 1; draw(); }
 };
 
+function arr(k) { return (A[k] || []).join("、"); }
+function planText() {
+  return [2, 3, 4, 5].map(n => n + " 度（" + LEVELS.find(x => x.n === n).name + "）：" + (arr("plan" + n) || "")).join("\n");
+}
 function sections() {
   return [
-    { title: "我的四格漫畫", rows: [
-      ["① 發生了什麼事", A.c1], ["② 我心裡想", A.c2], ["③ 他心裡可能在想", A.c3], ["④ 下次我可以", A.c4] ] },
-    { title: "想出其他可能", rows: [
-      ["同學突然大笑", [A.alt1a, A.alt1b].filter(Boolean).join("；")],
-      ["打招呼沒回應", [A.alt2a, A.alt2b].filter(Boolean).join("；")] ] },
+    { title: "我的冷靜計畫", rows: [2, 3, 4, 5].map(n => [n + " 度：" + LEVELS.find(x => x.n === n).name, arr("plan" + n)]) },
+    { title: "我的身體訊號", rows: [
+      ["生氣時出現的訊號", arr("signals")], ["最早出現的訊號（警報器）", A.first_signal], ["我最常到幾度", A.usual_lv] ] },
     { title: "今天的自我評量（1～5）", rows: [
       ["這週生氣最高到幾度", A.temp_max], ["生氣時不動手", A.self_hands],
       ["和同學玩時拿捏分寸", A.self_play], ["先想一想同學是不是故意的", A.self_think] ] },
     { title: "今天的學習", rows: [
-      ["上週冷靜計畫用到了嗎", (A.plan_used || "") + (A.plan_effect ? "：" + A.plan_effect : "")],
-      ["給新班級的分數", A.class_score], ["這週覺得被針對的事", A.target_event],
-      ["偵探三問有用嗎", A.q3_useful],
+      ["上週上課約定做到了嗎", A.pact_done], ["最難做到的約定", A.pact_hard],
+      ["給新班級的分數", A.class_score], ["這週讓我生氣的事", A.angry_event],
+      ["演練：被叫「唐兒」", A.prac1], ["演練：被說「滾回原班」", A.prac2], ["演練：被筆戳背", A.prac3],
       ["遊戲一／遊戲二得分", gs.g1.score + " / 8　　" + gs.g2.score + " / 8"],
       ["今天學到最重要的一件事", A.learned] ] }
   ].map(sec => ({ title: sec.title, rows: sec.rows.map(r => [r[0], String(r[1] || "")]) }));
@@ -413,24 +428,25 @@ function sections() {
 
 function buildRecord() {
   const weekly = [
-    "上週冷靜計畫：" + (A.plan_used || "") + "／" + (A.plan_effect || ""),
-    "這週覺得被針對的事：" + (A.target_event || ""),
-    "偵探三問有用嗎：" + (A.q3_useful || ""),
-    "其他可能-大笑：" + [A.alt1a, A.alt1b].filter(Boolean).join("；"),
-    "其他可能-沒回應：" + [A.alt2a, A.alt2b].filter(Boolean).join("；"),
-    "漫畫：" + [A.c1, A.c2, A.c3].map(v => v || "").join(" → "),
+    "上週約定做到了嗎：" + (A.pact_done || ""),
+    "最難做到的約定：" + (A.pact_hard || ""),
+    "這週讓我生氣的事：" + (A.angry_event || ""),
+    "最常到幾度：" + (A.usual_lv || ""),
+    "身體訊號：" + arr("signals"),
+    "最早的訊號：" + (A.first_signal || ""),
+    "演練：" + [A.prac1, A.prac2, A.prac3].map(v => v || "未選").join("／"),
     "遊戲一答錯題號：" + (gs.g1.miss.join("、") || "無"),
     "遊戲二答錯題號：" + (gs.g2.miss.join("、") || "無")
   ].join("\n");
   return {
     token: TOKEN, name: (A.name || "").trim(), date: A.date || "", week: WEEK,
-    title: "第 " + WEEK + " 週｜他是故意的嗎？",
+    title: "第 " + WEEK + " 週｜情緒溫度計",
     sections: sections(),
     temp_max: A.temp_max || "", self_hands: A.self_hands || "",
     self_play: A.self_play || "", self_think: A.self_think || "",
     class_feeling: A.class_score || "",
     game1: gs.g1.score, game2: gs.g2.score,
-    goal: "下次我可以：" + (A.c4 || ""),
+    goal: "我的冷靜計畫\n" + planText(),
     learned: A.learned || "",
     week_answers: weekly
   };
@@ -466,7 +482,7 @@ function esc(v) { return String(v || "").replace(/&/g, "&amp;").replace(/</g, "&
 function row(k, v) { return '<tr><td class="k">' + k + '</td><td>' + esc(v) + '</td></tr>'; }
 function printRecord() {
   document.getElementById("printArea").innerHTML =
-    '<h1>第 ' + WEEK + ' 週｜他是故意的嗎？　學習紀錄</h1>' +
+    '<h1>第 ' + WEEK + ' 週｜情緒溫度計　學習紀錄</h1>' +
     '<div class="meta">姓名／暱稱：' + esc(A.name) + '　上課日期：' + esc(A.date) + '</div>' +
     sections().map(sec => '<h3>' + sec.title + '</h3><table>' + sec.rows.map(r => row(r[0], r[1])).join("") + '</table>').join("") +
     '<div class="sign"><div>學生簽名：</div><div>家長簽名：</div><div>老師簽名：</div></div>';
